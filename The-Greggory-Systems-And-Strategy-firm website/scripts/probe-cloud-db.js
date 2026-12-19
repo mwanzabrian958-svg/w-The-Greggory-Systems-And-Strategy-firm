@@ -14,7 +14,7 @@ const hosts = process.argv.slice(2);
 const base = {
   user: process.env.DB_USER || "avnadmin",
   password: process.env.DB_PASSWORD || "",
-  port: Number(process.env.DB_PORT || 28067),
+  port: Number(process.env.DB_PORT || 20089),
   ssl: { minVersion: "TLSv1.2", rejectUnauthorized: false },
   connectTimeout: 15000,
 };

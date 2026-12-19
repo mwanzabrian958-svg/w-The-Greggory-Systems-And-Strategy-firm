@@ -40,7 +40,7 @@ const ENDPOINTS = [
   {
     label: 'CLAUDE (current Aiven cloud)',
     host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT || 28067),
+    port: Number(process.env.DB_PORT || 20089),
     user: process.env.DB_USER || 'avnadmin',
     password: process.env.DB_PASSWORD || '',
     database: DB_NAME,
@@ -84,7 +84,7 @@ async function probe(ep) {
     out.error = e.message;
     console.log(`✘ ${ep.label}: ${ep.host || '(no host)'}:${ep.port} — ${e.message}`);
   } finally {
-    if (conn) await conn.end().catch(() => {});
+    if (conn) await conn.end().catch(() => { });
   }
   return out;
 }

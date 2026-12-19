@@ -7705,11 +7705,11 @@ app.put("/api/user-projects/:id", authenticateAny, async (req, res) => {
     }
     req.body = {
       ...(req.body || {}),
-      user_id: requestedUserId,
-      client_name: getClientDisplayName(clientAccount),
-      client_email: clientAccount.email || null,
-      client_phone: clientAccount.phone_number || null,
-      client_id_number: clientAccount.id_number || null,
+      user_id: req.body.user_id || requestedUserId,
+      client_name: req.body.client_name || getClientDisplayName(clientAccount),
+      client_email: req.body.client_email || clientAccount.email || null,
+      client_phone: req.body.client_phone || clientAccount.phone_number || null,
+      client_id_number: req.body.client_id_number || clientAccount.id_number || null,
     };
     const {
       user_id, project_name, project_description, project_type, status,
