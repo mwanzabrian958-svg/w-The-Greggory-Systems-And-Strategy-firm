@@ -1,6 +1,29 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import vitePluginSeo from './vite-plugin-seo.js'
+
+function copyPublicAssetsWithoutDocuments() {
+  return {
+    name: 'copy-public-assets-without-documents',
+    closeBundle() {
+      const publicDir = path.resolve(process.cwd(), 'public')
+      const outDir = path.resolve(process.cwd(), 'dist')
+      const documentsDir = path.resolve(publicDir, 'documents')
+
+      fs.cpSync(publicDir, outDir, {
+        recursive: true,
+        filter(source) {
+          const resolvedSource = path.resolve(source)
+          const relative = path.relative(documentsDir, resolvedSource)
+          return resolvedSource !== documentsDir &&
+            (relative.startsWith('..') || path.isAbsolute(relative))
+        }
+      })
+    }
+  }
+}
 
 export default defineConfig(({ mode }) => {
   // '' as the prefix loads EVERY var from .env (SITE_URL as well as the
@@ -27,7 +50,12 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [vitePluginSeo(env), react()],
+    publicDir: mode === 'development' ? 'public' : false,
+    plugins: [
+      vitePluginSeo(env),
+      react(),
+      ...(mode === 'development' ? [] : [copyPublicAssetsWithoutDocuments()])
+    ],
     build: {
       rollupOptions: {
         output: {

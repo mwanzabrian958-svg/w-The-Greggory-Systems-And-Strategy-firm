@@ -73,12 +73,12 @@ tool keep working unchanged.
 `.env` in the project root:
 
 ```bash
-GOOGLE_CLIENT_ID=707133684778-olpid71u10eobcsefb43fhbdjjef4fmh.apps.googleusercontent.com
-VITE_GOOGLE_CLIENT_ID=707133684778-olpid71u10eobcsefb43fhbdjjef4fmh.apps.googleusercontent.com
+GOOGLE_CLIENT_ID=185973717779-47ao92saus16o75abmk059cmqdr6qq52.apps.googleusercontent.com
+VITE_GOOGLE_CLIENT_ID=185973717779-47ao92saus16o75abmk059cmqdr6qq52.apps.googleusercontent.com
 ```
 
-> This is the client already used by the live Render deployment — it was read out
-> of the deployed frontend bundle (public asset). Both values must still match,
+> This is the client currently configured in the project and its built bundle.
+> Both values must still match,
 > and every origin that hosts the button (`http://localhost:5173`,
 > `http://127.0.0.1:5173`, the live site URL) must ALSO be listed under that
 > client's **Authorized JavaScript origins** in Google Cloud Console — otherwise
@@ -213,4 +213,3 @@ the credential).
 Errors: `400` no credential / no email · `401` unverifiable token ·
 `403` unverified email, deactivated account · `409` staff email ·
 `503` `GOOGLE_CLIENT_ID` missing on the server · `500` unexpected failure.
-

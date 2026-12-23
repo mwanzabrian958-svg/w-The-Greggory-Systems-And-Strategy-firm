@@ -19,6 +19,7 @@
     "preview": "vite preview",
     "db:init": "node scripts/initialize-db.js",
     "db:posts": "node scripts/sync-posts-tables.js",
+    "db:sync-claude": "node scripts/sync-local-to-claude.js",
     "backup:cloud-to-local": "node scripts/backup-cloud-to-local.js",
     "backup:schedule": "node scripts/setup-backup-schedule.js",
     "db:whatsapp": "node scripts/setup-whatsapp-verification.js",
