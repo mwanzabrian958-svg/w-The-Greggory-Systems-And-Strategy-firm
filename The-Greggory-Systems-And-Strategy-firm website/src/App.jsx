@@ -66,6 +66,13 @@ function Layout() {
 
     <div className="flex flex-col min-h-screen">
 
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[10001] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-slate-950 focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* ── Sticky site header (visual nav only) ─────────────────────────── */}
       {!isAuthPage && !isAdminPage && !isClientPortalPage && (
         <header className="site-header">
@@ -74,7 +81,7 @@ function Layout() {
       )}
 
       {/* ── Page content ─────────────────────────────────────────────────── */}
-      <main className="flex-grow">
+      <main id="main-content" tabIndex="-1" className="flex-grow">
 
         <Suspense>
           <Routes>
