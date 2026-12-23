@@ -100,6 +100,17 @@ function envOf(env, key) {
   return String(v).trim();
 }
 
+function gtmScript(containerId) {
+  if (!/^GTM-[A-Z0-9]+$/.test(containerId)) return '';
+  const id = escapeHtml(containerId);
+  return [
+    '  <!-- Google Tag Manager (env: VITE_GTM_ID) -->',
+    '  <script>',
+    "    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','" + id + "');",
+    '  </script>',
+  ].join('\n');
+}
+
 function ga4Script(measurementId) {
   // Only a well-formed GA4 id (G-XXXXXXXXXX) is trusted. This guards against an
   // empty value or a stray %VITE_GA_MEASUREMENT_ID% literal leftover.
@@ -227,10 +238,17 @@ export default function vitePluginSeo(env = {}) {
         tags.push('  <meta name="msvalidate.1" content="' + escapeHtml(bing) + '">');
       }
 
-      // Google Analytics 4.
-      const ga = envOf(env, 'VITE_GA_MEASUREMENT_ID') || envOf(env, 'GA_MEASUREMENT_ID');
-      const gaBlock = ga4Script(ga);
-      if (gaBlock) tags.push(gaBlock);
+      // Google Tag Manager takes precedence. It can contain the GA4 destination,
+      // without requiring a second direct GA measurement script.
+      const gtm = envOf(env, 'VITE_GTM_ID') || envOf(env, 'GTM_ID');
+      const gtmBlock = gtmScript(gtm);
+      if (gtmBlock) {
+        tags.push(gtmBlock);
+      } else {
+        const ga = envOf(env, 'VITE_GA_MEASUREMENT_ID') || envOf(env, 'GA_MEASUREMENT_ID');
+        const gaBlock = ga4Script(ga);
+        if (gaBlock) tags.push(gaBlock);
+      }
 
       // JSON-LD structured data (always emitted; static facts + dynamic URL).
       tags.push(jsonLd(cleanUrl));
