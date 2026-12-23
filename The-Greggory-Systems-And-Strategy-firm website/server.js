@@ -8848,8 +8848,12 @@ app.get(Object.keys(CRAWLER_FILES), (req, res, next) => {
   ];
   const found = candidates.find((candidate) => fs.existsSync(candidate));
   if (!found) return next(); // -> 404 handler, never the SPA shell
-  res.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-  res.type(entry.type).sendFile(found);
+  res.set({
+    "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
+    "Pragma": "no-cache",
+    "Expires": "0",
+  });
+  res.type(entry.type).send(fs.readFileSync(found, "utf8"));
 });
 
 // ── SPA fallback + 404 — registered LAST so every API route above wins ──────
