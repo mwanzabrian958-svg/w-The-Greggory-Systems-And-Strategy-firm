@@ -658,6 +658,24 @@ app.get("/sitemap.xml", async (req, res, next) => {
   }
 });
 
+// Serve crawler directives before static/public mounts, so neither Express nor
+// Vite static middleware can cache or transform robots.txt.
+app.get("/robots.txt", (req, res, next) => {
+  const candidates = [
+    path.join(__dirname, "public", "robots.txt"),
+    path.join(distDir, "robots.txt"),
+  ];
+  const found = candidates.find((candidate) => fs.existsSync(candidate));
+  if (!found) return next();
+
+  res.set({
+    "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
+    "Pragma": "no-cache",
+    "Expires": "0",
+  });
+  res.type("text/plain; charset=utf-8").send(fs.readFileSync(found, "utf8"));
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 
 // Single-origin production mode: serve the built React app (dist/) from this
@@ -8826,36 +8844,6 @@ app.get("/api/blog-articles/:id", async (req, res) => {
 // shares and old scrapes keep unfurling instead of 404ing — and, most
 // importantly, so the request never falls through to the SPA shell below.
 app.get("/hero-phoenix.png", (req, res) => res.redirect(301, "/hero-phoenix.jpg"));
-// ── Crawler files (robots.txt) ──────────────────────────────────────────────
-// These must NEVER fall through to the React shell: a crawler that receives
-// index.html (HTTP 200, content-type text/html) treats the directive as
-// missing — Search Console then reports "sitemap could not be read" and the
-// robots rules are ignored. express.static covers the normal case (the build
-// copies both files from public/ into dist/), while this route guarantees the
-// right content type and a genuine 404 when a file is absent.
-// NOTE: sitemap.xml is intentionally NOT handled here — it is generated
-// dynamically by the route registered before the static mounts (static routes
-// + published /blog/:id articles).
-const CRAWLER_FILES = {
-  "/robots.txt": { file: "robots.txt", type: "text/plain; charset=utf-8" },
-};
-app.get(Object.keys(CRAWLER_FILES), (req, res, next) => {
-  const entry = CRAWLER_FILES[req.path];
-  if (!entry) return next();
-  const candidates = [
-    path.join(__dirname, "public", entry.file),
-    path.join(distDir, entry.file),
-  ];
-  const found = candidates.find((candidate) => fs.existsSync(candidate));
-  if (!found) return next(); // -> 404 handler, never the SPA shell
-  res.set({
-    "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0",
-    "Pragma": "no-cache",
-    "Expires": "0",
-  });
-  res.type(entry.type).send(fs.readFileSync(found, "utf8"));
-});
-
 // ── SPA fallback + 404 — registered LAST so every API route above wins ──────
 // Any GET that doesn't target /api serves the React app, so client-side routes
 // (e.g. /login, /admin, /portal) survive refresh/deep links in production —
