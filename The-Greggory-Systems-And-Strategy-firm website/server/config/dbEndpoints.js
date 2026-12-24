@@ -11,8 +11,11 @@
  *        (Aiven, requires DB_SSL=true). This is the application primary.
  *   3. SECONDARY CLOUD -> DB_SECONDARY_HOST / DB_SECONDARY_PORT / DB_SECONDARY_USER / DB_SECONDARY_PASSWORD
  *        (Aiven secondary, for high availability / failover)
+ *   4. PUBLIC XAMPP FALLBACK -> DB_FALLBACK_HOST / DB_FALLBACK_PORT / DB_FALLBACK_USER
+ *        / DB_FALLBACK_PASSWORD / DB_FALLBACK_NAME
+ *        (MySQL on the hosting PC, reachable through a public IP, DDNS host, or tunnel)
  *
- * Application endpoints are tried in ORDER (cloud -> secondary cloud).
+ * Application endpoints are tried in ORDER (primary cloud -> secondary cloud -> public XAMPP).
  * Local credentials never participate in application database pools.
  *
  * IMPORTANT: the *_2 values are used EXACTLY as given when the variables are
@@ -202,11 +205,37 @@ function endpoints() {
     );
   }
 
+  // Public XAMPP is application-capable only when explicitly configured.
+  // It remains after Aiven endpoints in priority order, so it is used as the
+  // hosting-PC fallback when the cloud database is unreachable.
+  const fallbackHost = process.env.DB_FALLBACK_HOST;
+  if (fallbackHost && process.env.DB_FALLBACK_USER) {
+    list.push(
+      buildEndpoint({
+        host: fallbackHost,
+        port: process.env.DB_FALLBACK_PORT,
+        user: process.env.DB_FALLBACK_USER,
+        password:
+          process.env.DB_FALLBACK_PASSWORD !== undefined
+            ? process.env.DB_FALLBACK_PASSWORD
+            : "",
+        database:
+          process.env.DB_FALLBACK_NAME ||
+          process.env.DB_NAME_2 ||
+          process.env.DB_NAME,
+        ssl: process.env.DB_FALLBACK_SSL === "true",
+        label: "xampp-fallback",
+      })
+    );
+  }
+
   return list;
 }
 
 function cloudEndpoints() {
-  return endpoints().filter((cfg) => !IS_LOCAL_HOST(cfg.host));
+  return endpoints().filter((cfg) =>
+    cfg.label === "xampp-fallback" || !IS_LOCAL_HOST(cfg.host)
+  );
 }
 
 function noMySqlEndpointError() {
@@ -320,6 +349,14 @@ function liveEndpoints() {
           );
         }
       });
+
+      // Keep an explicitly configured public XAMPP fallback eligible even when
+      // it is offline at boot. It may come online later; permanently pruning it
+      // here would force a process restart before the app could fail over.
+      const fallback = all.find((cfg) => cfg.label === "xampp-fallback");
+      if (fallback && !live.some((cfg) => cfg.label === "xampp-fallback")) {
+        live.push(fallback);
+      }
 
       // Never return an empty list: an empty node list makes mysql2 throw
       // POOL_NOEXIST with no indication of which endpoint was at fault. If

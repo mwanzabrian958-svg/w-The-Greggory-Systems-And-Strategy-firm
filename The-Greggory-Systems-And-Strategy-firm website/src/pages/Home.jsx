@@ -7,6 +7,7 @@ import { SITE_NAME } from '../constants/siteBrand'
 import { useSeo, SEO } from '../hooks/useSeo'
 import { apiCall } from '../services/api'
 import { getYearsActiveLabel } from '../utils/companyStats'
+import { HARDCODED_PORTFOLIO } from '../data/hardcodedPortfolio'
 
 const Home = () => {
   useSeo(SEO.home)
@@ -26,21 +27,7 @@ const Home = () => {
   // returned. Until entries exist the glass tiles stay deliberately blank: the
   // section renders its shell so the layout never jumps, but no placeholder
   // copy is invented to fill the gap.
-  const [portfolio, setPortfolio] = useState([])
-
-  useEffect(() => {
-    let cancelled = false
-    apiCall('/posts/portfolio')
-      .then((d) => {
-        if (!cancelled) setPortfolio(d?.portfolio || [])
-      })
-      .catch(() => {
-        if (!cancelled) setPortfolio([])
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const [portfolio] = useState(HARDCODED_PORTFOLIO)
 
   // Glassy carousel tiles — square containers with vanishing horizontal scroll.
   //
@@ -1296,7 +1283,7 @@ const Home = () => {
               <div className="grid md:grid-cols-1 gap-6 items-start">
                 <div className="relative flex flex-col items-center">
                   <div className="w-full h-40 sm:h-48 rounded-2xl bg-gradient-to-br from-gold-500 to-gold-600 text-white flex items-center justify-center shadow-lg shadow-gold-500/10 overflow-hidden">
-                    <img src="/strategy-formulation.jpg" alt="Acceptance of terms" loading="lazy"                     className="w-full h-full object-cover" />
+                    <img src="/strategy-formulation.jpg" alt="Acceptance of terms" loading="lazy" className="w-full h-full object-cover" />
                   </div>
                   <div className="w-px h-full bg-slate-200 mt-2" />
                 </div>
@@ -1315,7 +1302,7 @@ const Home = () => {
               <div className="grid md:grid-cols-1 gap-6 items-start">
                 <div className="relative flex flex-col items-center">
                   <div className="w-full h-40 sm:h-48 rounded-2xl bg-gradient-to-br from-gold-500 to-gold-600 text-white flex items-center justify-center shadow-lg shadow-gold-500/10 overflow-hidden">
-                    <img src="/systems-analysis.jpg" alt="Scope of services" loading="lazy"                     className="w-full h-full object-cover" />
+                    <img src="/systems-analysis.jpg" alt="Scope of services" loading="lazy" className="w-full h-full object-cover" />
                   </div>
                   <div className="w-px h-full bg-slate-200 mt-2" />
                 </div>

@@ -179,7 +179,7 @@ function jsonLd(siteUrl) {
       },
     ],
   };
-    // </ sequences inside the JSON would close the <script> block; escape them.
+  // </ sequences inside the JSON would close the <script> block; escape them.
   return (
     '  <!-- Organization structured data (schema.org) -->\n' +
     '  <script type="application/ld+json">\n' +
@@ -238,16 +238,16 @@ export default function vitePluginSeo(env = {}) {
         tags.push('  <meta name="msvalidate.1" content="' + escapeHtml(bing) + '">');
       }
 
-      // Google Tag Manager takes precedence. It can contain the GA4 destination,
-      // without requiring a second direct GA measurement script.
-      const gtm = envOf(env, 'VITE_GTM_ID') || envOf(env, 'GTM_ID');
-      const gtmBlock = gtmScript(gtm);
-      if (gtmBlock) {
-        tags.push(gtmBlock);
+      // Direct GA4 is preferred for the active property. GTM remains supported
+      // as an optional fallback when no GA measurement ID is configured.
+      const ga = envOf(env, 'VITE_GA_MEASUREMENT_ID') || envOf(env, 'GA_MEASUREMENT_ID');
+      const gaBlock = ga4Script(ga);
+      if (gaBlock) {
+        tags.push(gaBlock);
       } else {
-        const ga = envOf(env, 'VITE_GA_MEASUREMENT_ID') || envOf(env, 'GA_MEASUREMENT_ID');
-        const gaBlock = ga4Script(ga);
-        if (gaBlock) tags.push(gaBlock);
+        const gtm = envOf(env, 'VITE_GTM_ID') || envOf(env, 'GTM_ID');
+        const gtmBlock = gtmScript(gtm);
+        if (gtmBlock) tags.push(gtmBlock);
       }
 
       // JSON-LD structured data (always emitted; static facts + dynamic URL).

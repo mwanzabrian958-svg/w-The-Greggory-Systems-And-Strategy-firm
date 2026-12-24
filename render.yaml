@@ -73,6 +73,21 @@ services:
         # every request then failed with ER_BAD_DB_ERROR while the dashboard
         # showed a perfectly good value. Set the name in the dashboard instead.
         sync: false
+      # ---- Public XAMPP fallback (hosting PC) ----
+      # Set DB_FALLBACK_HOST to the public IP/DDNS/tunnel host and expose MySQL
+      # through the hosting PC firewall/port forwarding. Aiven remains primary.
+      - key: DB_FALLBACK_HOST
+        sync: false
+      - key: DB_FALLBACK_PORT
+        sync: false
+      - key: DB_FALLBACK_USER
+        sync: false
+      - key: DB_FALLBACK_PASSWORD
+        sync: false
+      - key: DB_FALLBACK_NAME
+        sync: false
+      - key: DB_FALLBACK_SSL
+        value: "false"
       # ---- Auth / sessions (copy from local .env) ----
       - key: JWT_SECRET
         sync: false
@@ -117,9 +132,9 @@ services:
       # Google Analytics 4 + Bing ownership token. Both are optional; unset
       # values omit the corresponding tags.
       - key: VITE_GA_MEASUREMENT_ID
-        sync: false
+        value: G-ZMQZ5JDMER
       - key: VITE_GTM_ID
-        value: GTM-N3MBBF5N
+        sync: false
       - key: VITE_BING_SITE_VERIFICATION
         sync: false
       # ---- Optional integrations (copy from local .env if you use them) ----

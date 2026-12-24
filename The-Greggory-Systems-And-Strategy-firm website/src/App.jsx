@@ -86,96 +86,96 @@ function Layout() {
         <Suspense>
           <Routes>
 
-          <Route path="/" element={<Home />} />
+            <Route path="/" element={<Home />} />
 
-          <Route path="/about" element={<About />} />
+            <Route path="/about" element={<About />} />
 
-          <Route path="/personnel/:id" element={<PersonnelProfile />} />
+            <Route path="/personnel/:id" element={<PersonnelProfile />} />
 
-          <Route path="/projects" element={<Projects />} />
+            <Route path="/projects" element={<Projects />} />
 
-          <Route path="/projects/:id" element={<ProjectDetails />} />
+            <Route path="/projects/:id" element={<ProjectDetails />} />
 
-          <Route path="/services" element={<Services />} />
+            <Route path="/services" element={<Services />} />
 
-          <Route path="/case-studies" element={<CaseStudies />} />
+            <Route path="/case-studies" element={<CaseStudies />} />
 
-          <Route path="/blog" element={<Blog />} />
+            <Route path="/blog" element={<Blog />} />
 
-          <Route path="/blog/:id" element={<BlogDetails />} />
+            <Route path="/blog/:id" element={<BlogDetails />} />
 
-          <Route path="/contact" element={<Contact />} />
+            <Route path="/contact" element={<Contact />} />
 
-          <Route path="/portal" element={<Navigate to="/client-portal" replace />} />
-          <Route path="/companies" element={<Companies />} />
+            <Route path="/portal" element={<Navigate to="/client-portal" replace />} />
+            <Route path="/companies" element={<Companies />} />
 
-          <Route path="/login" element={<Login />} />
+            <Route path="/login" element={<Login />} />
 
-          <Route path="/signup" element={<Signup />} />
+            <Route path="/signup" element={<Signup />} />
 
-          <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
 
-          <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
 
-          <Route path="/terms" element={<Terms />} />
+            <Route path="/terms" element={<Terms />} />
 
-          <Route path="/privacy" element={<Privacy />} />
+            <Route path="/privacy" element={<Privacy />} />
 
-          {/* Admin Routes - Using new modular admin system */}
-          <Route path="/admin/*" element={
-            <ErrorBoundary>
-              <AdminRouter />
-            </ErrorBoundary>
-          } />
+            {/* Admin Routes - Using new modular admin system */}
+            <Route path="/admin/*" element={
+              <ErrorBoundary>
+                <AdminRouter />
+              </ErrorBoundary>
+            } />
 
-          <Route
-            path="/client-portal"
-            element={
-              <PrivateRoute>
-                <ErrorBoundary>
-                  <ClientPortal />
-                </ErrorBoundary>
-              </PrivateRoute>
-            }
-          />
+            <Route
+              path="/client-portal"
+              element={
+                <PrivateRoute>
+                  <ErrorBoundary>
+                    <ClientPortal />
+                  </ErrorBoundary>
+                </PrivateRoute>
+              }
+            />
 
-          <Route
-            path="/client-reports"
-            element={
-              <PrivateRoute>
-                <ErrorBoundary>
-                  <ClientReports />
-                </ErrorBoundary>
-              </PrivateRoute>
-            }
-          />
+            <Route
+              path="/client-reports"
+              element={
+                <PrivateRoute>
+                  <ErrorBoundary>
+                    <ClientReports />
+                  </ErrorBoundary>
+                </PrivateRoute>
+              }
+            />
 
-          <Route
-            path="/client-alerts"
-            element={
-              <PrivateRoute>
-                <ErrorBoundary>
-                  <ClientAlerts />
-                </ErrorBoundary>
-              </PrivateRoute>
-            }
-          />
+            <Route
+              path="/client-alerts"
+              element={
+                <PrivateRoute>
+                  <ErrorBoundary>
+                    <ClientAlerts />
+                  </ErrorBoundary>
+                </PrivateRoute>
+              }
+            />
 
-          <Route
-            path="/client-search"
-            element={
-              <PrivateRoute>
-                <ErrorBoundary>
-                  <ClientSearchResults />
-                </ErrorBoundary>
-              </PrivateRoute>
-            }
-          />
+            <Route
+              path="/client-search"
+              element={
+                <PrivateRoute>
+                  <ErrorBoundary>
+                    <ClientSearchResults />
+                  </ErrorBoundary>
+                </PrivateRoute>
+              }
+            />
 
-          <Route path="/pricing" element={<Pricing />} />
+            <Route path="/pricing" element={<Pricing />} />
 
-          {/* Catch-all: unknown URLs get a branded 404 instead of an empty <main>. */}
-          <Route path="*" element={<NotFound />} />
+            {/* Catch-all: unknown URLs get a branded 404 instead of an empty <main>. */}
+            <Route path="*" element={<NotFound />} />
 
           </Routes>
         </Suspense>
