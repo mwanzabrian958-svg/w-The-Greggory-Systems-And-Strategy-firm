@@ -6,9 +6,6 @@ process.env.DB_PORT = '3306';
 process.env.DB_USER = 'auth-validator-test';
 process.env.DB_PASSWORD = 'not-a-real-password';
 process.env.DB_NAME = 'auth_validator_test';
-process.env.DATABASE_URL = '';
-process.env.AIVEN_DATABASE_URL = '';
-process.env.DB_SSL = 'false';
 
 const db = require('../config/database');
 const { validateAuthRequest } = require('../middleware/authEndpointValidator');

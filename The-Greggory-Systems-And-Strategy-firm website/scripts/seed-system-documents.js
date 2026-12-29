@@ -18,8 +18,7 @@
  * automatically when missing, so the script is safe to run on any schema.
  * Idempotent: re-running updates the existing rows (never duplicates them).
  *
- * Runs against BOTH configured MySQL endpoints (local XAMPP + cloud Aiven)
- * so the portal behaves identically in dev and production.
+ * Runs against the single configured local XAMPP database.
  */
 const fs = require("fs");
 const path = require("path");

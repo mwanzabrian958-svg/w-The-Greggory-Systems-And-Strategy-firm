@@ -1,10 +1,11 @@
 const mysql = require('mysql2/promise');
 require('dotenv').config();
+const dbConfig = require('./local-db-config');
 
 // Columns backend/routes/whatsappAuth.js requires on `users`:
 // request-code stores a SHA-256 hash + expiry + attempt counter, verify-code
 // burns them. Mirrors scripts/migrate-fcm-columns.js (SHOW COLUMNS probe —
-// `ADD COLUMN IF NOT EXISTS` is MariaDB-only and 1064s on MySQL 8 / Aiven).
+// `ADD COLUMN IF NOT EXISTS` is MariaDB-only and 1064s on MySQL 8.
 const REQUIRED_COLUMNS = {
   whatsapp_verified: 'BOOLEAN DEFAULT FALSE',
   whatsapp_auth_key: 'VARCHAR(10) DEFAULT NULL',
@@ -19,12 +20,7 @@ const TABLES = ['users', 'admin_users'];
 async function setup() {
   console.log('🚀 Setting up WhatsApp Verification columns...');
 
-  const connection = await mysql.createConnection({
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'the_greggory_systems_and_strategy_firm_db_main'
-  });
+  const connection = await mysql.createConnection(dbConfig);
 
   try {
     let added = 0;

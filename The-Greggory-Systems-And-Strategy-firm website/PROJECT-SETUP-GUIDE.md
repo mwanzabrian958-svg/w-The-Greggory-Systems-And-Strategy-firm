@@ -146,7 +146,8 @@ DB_NAME=blog_db
 
 1. **Backup current database:**
    ```bash
-   node scripts/backup-db-github.js
+   # Export the local database in phpMyAdmin and store the SQL file privately,
+   # outside the repository.
    ```
 
 2. **Create the restricted user:**

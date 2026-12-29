@@ -1,19 +1,13 @@
-// Post-migration verification: table count + row counts across the new defaultdb.
+// Post-migration verification: local XAMPP table count and row counts.
 require('dotenv').config();
 const mysql = require('mysql2/promise');
+const dbConfig = require('./local-db-config');
 (async () => {
-  const conn = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: false },
-  });
+  const conn = await mysql.createConnection(dbConfig);
   const [tabs] = await conn.query(
-    "SELECT table_name AS tName, table_type AS tType FROM information_schema.tables WHERE table_schema='defaultdb' ORDER BY table_name"
+    "SELECT table_name AS tName, table_type AS tType FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY table_name"
   );
-  console.log('objects in defaultdb:', tabs.length);
+  console.log(`objects in ${dbConfig.database}:`, tabs.length);
   let total = 0;
   const populated = [];
   for (const row of tabs) {

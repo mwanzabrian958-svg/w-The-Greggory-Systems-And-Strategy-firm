@@ -9,7 +9,7 @@
 -- =============================================
 -- NOTE ON DATABASE SELECTION
 -- This file deliberately contains NO "USE <db>" statement.
---   * A managed/cloud MySQL (Aiven) may hold the database under a different
+--   * A MySQL server may hold the database under a different
 --     name than the local XAMPP copy, and a hardcoded USE makes the whole file
 --     fail with ER_BAD_DB_ERROR there.
 --   * Every importer already connects to the target database explicitly

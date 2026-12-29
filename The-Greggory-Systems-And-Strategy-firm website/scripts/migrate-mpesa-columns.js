@@ -2,6 +2,7 @@
 // Idempotent — inspects current columns, adds only the missing ones.
 require("dotenv").config();
 const mysql = require("mysql2/promise");
+const dbConfig = require("./local-db-config");
 
 // Columns referenced by backend/routes/mpesa.js, server.js (PDF + reconciliation)
 // and src/admin/pages/Financial.jsx. mpesa_receipt is used widely but was missing
@@ -31,12 +32,7 @@ const REQUIRED_COLUMNS = {
 };
 
 (async () => {
-  const conn = await mysql.createConnection({
-    host: process.env.DB_HOST || "localhost",
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME,
-  });
+  const conn = await mysql.createConnection(dbConfig);
 
   try {
     // Ensure table exists at all

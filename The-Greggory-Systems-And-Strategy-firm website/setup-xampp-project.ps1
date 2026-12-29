@@ -111,38 +111,6 @@ if (Test-Path "test-db-connection.js") {
 
 Write-Host ""
 Write-Host "================================================" -ForegroundColor Cyan
-Write-Host "STEP 5: Creating Backups Directory" -ForegroundColor Cyan
-Write-Host "================================================" -ForegroundColor Cyan
-
-if (-not (Test-Path "backups")) {
-    New-Item -ItemType Directory -Path "backups" -Force | Out-Null
-    Write-Host "✅ Backups directory created" -ForegroundColor Green
-} else {
-    Write-Host "✅ Backups directory exists" -ForegroundColor Green
-}
-
-Write-Host ""
-Write-Host "================================================" -ForegroundColor Cyan
-Write-Host "STEP 6: Initial Database Backup (Optional)" -ForegroundColor Cyan
-Write-Host "================================================" -ForegroundColor Cyan
-
-$backup = Read-Host "Do you want to create an initial database backup? (Y/N)"
-if ($backup -eq "Y" -or $backup -eq "y") {
-    if (Test-Path "scripts\backup-db-github.js") {
-        Write-Host "Creating database backup..." -ForegroundColor Yellow
-        node scripts\backup-db-github.js
-        if ($LASTEXITCODE -eq 0) {
-            Write-Host "✅ Database backup created" -ForegroundColor Green
-        } else {
-            Write-Host "⚠️  Backup failed, but setup can continue" -ForegroundColor Yellow
-        }
-    } else {
-        Write-Host "⚠️  Backup script not found" -ForegroundColor Yellow
-    }
-}
-
-Write-Host ""
-Write-Host "================================================" -ForegroundColor Cyan
 Write-Host "SETUP COMPLETE!" -ForegroundColor Green
 Write-Host "================================================" -ForegroundColor Green
 Write-Host ""
@@ -160,18 +128,9 @@ Write-Host ""
 Write-Host "Documentation:" -ForegroundColor Cyan
 Write-Host "  XAMPP Setup Guide: XAMPP-SETUP-GUIDE.md" -ForegroundColor White
 Write-Host "  API Endpoints: ENDPOINTS-GUIDE.md" -ForegroundColor White
-Write-Host "  Deployment: docs/DEPLOYMENT-FREE-STACK.md (Render + Aiven)" -ForegroundColor White
-Write-Host ""
-Write-Host "Database Backup:" -ForegroundColor Cyan
-Write-Host "  Backup:   node scripts\backup-db-github.js" -ForegroundColor White
-Write-Host "  Restore:  node scripts\restore-db-github.js" -ForegroundColor White
+Write-Host "  Setup: docs/DEPLOYMENT-FREE-STACK.md (local XAMPP MySQL)" -ForegroundColor White
 Write-Host ""
 Write-Host "================================================" -ForegroundColor Cyan
-Write-Host "IMPORTANT: Commit your setup to GitHub for safety!" -ForegroundColor Yellow
+Write-Host "IMPORTANT: Do not commit .env files, credentials, or SQL database exports." -ForegroundColor Yellow
 Write-Host "================================================" -ForegroundColor Yellow
-Write-Host "  git add ." -ForegroundColor White
-Write-Host "  git commit -m 'Initial XAMPP setup'" -ForegroundColor White
-Write-Host "  git push" -ForegroundColor White
-Write-Host ""
-Write-Host "This ensures your data is safe even if your PC is lost or corrupted." -ForegroundColor Yellow
 Write-Host ""

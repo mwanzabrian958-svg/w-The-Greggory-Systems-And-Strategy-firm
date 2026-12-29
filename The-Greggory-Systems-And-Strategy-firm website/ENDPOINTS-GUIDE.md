@@ -543,70 +543,16 @@ description: "Project proposal document"
 
 ---
 
-## Database Management Endpoints
+## Local Database Inspection Endpoints
 
-#### GET `/api/db/status`
-Check database connection status.
+- `GET /api/databases` lists database names visible to the running local MySQL
+  service.
+- `GET /api/db/:database/tables` lists tables for the configured local XAMPP
+  database. An admin session is required.
+- `GET /api/db/:database/table/:table` reads a table page from the configured
+  local XAMPP database. An admin session is required.
 
-**Response:**
-```json
-{
-  "success": true,
-  "connected": true,
-  "database": "the_greggory_systems_and_strategy_firm_db_main",
-  "host": "localhost",
-  "message": "Database connection successful"
-}
-```
-
----
-
-#### POST `/api/db/backup`
-Trigger database backup to local file.
-
-**Headers:**
-```
-Authorization: Bearer <token>
-```
-
-**Response (Success):**
-```json
-{
-  "success": true,
-  "message": "Database backup created",
-  "backup_file": "backup-2024-01-15.sql",
-  "location": "/backups/backup-2024-01-15.sql"
-}
-```
-
-**Database Action:** Exports database to SQL file in `backups/` directory
-
----
-
-#### POST `/api/db/restore`
-Restore database from backup file.
-
-**Headers:**
-```
-Authorization: Bearer <token>
-```
-
-**Request Body:**
-```json
-{
-  "backup_file": "backup-2024-01-15.sql"
-}
-```
-
-**Response (Success):**
-```json
-{
-  "success": true,
-  "message": "Database restored successfully"
-}
-```
-
-**Database Action:** Imports SQL file from `backups/` directory
+These endpoints do not create, drop, export, restore, or purge databases.
 
 ---
 
@@ -1076,9 +1022,9 @@ All endpoints return consistent error responses:
 
 ### Using cURL
 
-**Test Database Connection:**
+**Test API Health:**
 ```bash
-curl http://localhost:8080/api/db/status
+curl http://localhost:8080/api/health
 ```
 
 **Test User Login:**

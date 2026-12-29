@@ -5,7 +5,7 @@ Use the local XAMPP/phpMyAdmin database for an agent's local website session.
 .DESCRIPTION
 phpMyAdmin is the browser UI; its database is XAMPP MariaDB/MySQL. This helper
 reads only DB_HOST_2, DB_PORT_2, DB_USER_2, DB_PASSWORD_2 and DB_NAME_2 from the
-app .env. It does not print passwords, edit .env, change Aiven settings, repair
+app .env. It does not print passwords, edit .env, repair
 tables, or expose MySQL to the public internet.
 
 .EXAMPLE
@@ -21,7 +21,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/agent-xampp-local.ps
 param(
     [ValidateSet('Check', 'OpenPhpMyAdmin', 'RunWebsite')]
     [string]$Action = 'Check',
-    [string]$XamppRoot = 'C:\xampp'
+    [string]$XamppRoot = 'C:\xampp',
+    [string]$FrontendTunnelUrl = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -53,6 +54,14 @@ if ([string]::IsNullOrWhiteSpace($database)) { throw 'DB_NAME_2 is empty in the 
 
 function Test-XamppDatabase {
     if (-not (Test-Path $mysqlExe)) { throw "XAMPP mysql client not found at $mysqlExe. Use -XamppRoot if installed elsewhere." }
+
+    $listener = Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue
+    if (-not $listener) {
+        $mysqld = Get-Process mysqld -ErrorAction SilentlyContinue
+        $processNote = if ($mysqld) { ' A mysqld process also appears to exist, but it is not listening.' } else { '' }
+        throw "XAMPP MariaDB is not listening on ${hostName}:${port}.${processNote} Open C:\xampp\xampp-control.exe as Administrator, stop any stale MariaDB process, and start MySQL. Check C:\xampp\mysql\data\mysql_error.log if MySQL immediately exits; the grant/system database may require backup and recovery."
+    }
+
     $env:MYSQL_PWD = $password
     try {
         $output = & $mysqlExe --protocol=TCP --host=$hostName --port=$port --user=$user --database=$database --batch --skip-column-names --execute='SELECT DATABASE(), COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE();' 2>&1
@@ -88,32 +97,20 @@ switch ($Action) {
     'RunWebsite' {
         $null = Test-XamppDatabase
 
-        # Override only this PowerShell process and its children. The checked-in
-        # Aiven settings and .env remain unchanged. The local XAMPP fallback is
-        # made the sole application endpoint for this local run.
+        # Override only this PowerShell process and its children. The .env
+        # remains unchanged; both endpoint names identify the same local XAMPP.
         $overrides = @{
-            DATABASE_URL          = ''
-            AIVEN_DATABASE_URL    = ''
-            DB_HOST               = ''
-            DB_PORT               = ''
-            DB_USER               = ''
-            DB_PASSWORD           = ''
-            DB_CLOUD_HOST         = ''
-            DB_CLOUD_PORT         = ''
-            DB_CLOUD_USER         = ''
-            DB_CLOUD_PASSWORD     = ''
-            DB_SECONDARY_HOST     = ''
-            DB_SECONDARY_PORT     = ''
-            DB_SECONDARY_USER     = ''
-            DB_SECONDARY_PASSWORD = ''
-            DB_FALLBACK_HOST      = $hostName
-            DB_FALLBACK_PORT      = [string]$port
-            DB_FALLBACK_USER      = $user
-            DB_FALLBACK_PASSWORD  = $password
-            DB_FALLBACK_NAME      = $database
-            DB_FALLBACK_SSL       = 'false'
+            DB_HOST               = $hostName
+            DB_PORT               = [string]$port
+            DB_USER               = $user
+            DB_PASSWORD           = $password
             DB_NAME               = $database
-            DB_SSL                = 'false'
+            DB_HOST_2             = $hostName
+            DB_PORT_2             = [string]$port
+            DB_USER_2             = $user
+            DB_PASSWORD_2         = $password
+            DB_NAME_2             = $database
+            FRONTEND_URL          = if ([string]::IsNullOrWhiteSpace($FrontendTunnelUrl)) { '' } else { $FrontendTunnelUrl.TrimEnd('/') }
         }
         foreach ($entry in $overrides.GetEnumerator()) {
             [Environment]::SetEnvironmentVariable($entry.Key, [string]$entry.Value, 'Process')

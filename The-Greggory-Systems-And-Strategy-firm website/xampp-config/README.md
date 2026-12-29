@@ -53,7 +53,7 @@ These configuration files are stored in the GitHub repository to ensure that:
 2. Clone this repository: `git clone https://github.com/Brianmwanza-bit/Website-for-The-Greggory-Systems-And-Strategy-Firm`
 3. Copy configuration files from `xampp-config/` to XAMPP directories
 4. Start XAMPP services (Apache + MySQL)
-5. Import database: `node scripts/restore-db-github.js`
+5. Import your private local SQL export through phpMyAdmin.
 6. Install dependencies: `npm install`
 7. Start the project: `npm run dev`
 

@@ -1,13 +1,11 @@
 // Migration: create missing tables (currencies, website_content, rental module)
 require("dotenv").config();
 const mysql = require("mysql2/promise");
+const dbConfig = require("./local-db-config");
 
 (async () => {
   const conn = await mysql.createConnection({
-    host: process.env.DB_HOST || "localhost",
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME,
+    ...dbConfig,
     multipleStatements: true,
   });
   console.log("Connected. Running migrations...");

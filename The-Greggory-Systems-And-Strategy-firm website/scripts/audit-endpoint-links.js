@@ -37,6 +37,10 @@ function norm(raw, { apiPrefix = false } = {}) {
   if (cut !== -1) p = p.slice(0, cut).replace(/\/$/, "");
   p = p.replace(/\\?\((?:\\[dw s.]*|[^)]{1,12})\)/g, ""); // express regex constraints :id(\d+)
   p = p.replace(/:[A-Za-z_][A-Za-z0-9_]*/g, "*");
+  // Template query fragments such as `${source}` normalize to a trailing `*`.
+  // They do not belong to the endpoint path (the query string was already split
+  // above), so remove that trailing wildcard.
+  p = p.replace(/([A-Za-z0-9_-])\*$/, "$1");
   if (!p.startsWith("/")) p = "/" + p;
   if (apiPrefix && !p.startsWith("/api/")) p = "/api" + (p === "/" ? "" : p);
   p = p.replace(/\/{2,}/g, "/");

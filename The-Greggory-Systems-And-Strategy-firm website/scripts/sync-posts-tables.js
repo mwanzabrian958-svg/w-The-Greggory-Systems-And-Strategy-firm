@@ -79,12 +79,9 @@ const TABLES = [
 ];
 
 (async () => {
-  const dbArg = process.argv.indexOf("--database");
-  const targetDb =
-    dbArg > -1 && process.argv[dbArg + 1]
-      ? process.argv[dbArg + 1]
-      : process.env.DB_NAME;
   const cfgs = endpoints();
+  const targetDb = cfgs[0]?.database;
+  if (!targetDb) throw new Error("Local XAMPP database is not configured.");
   let conn = null;
   let lastErr = null;
   for (const cfg of cfgs) {

@@ -1,13 +1,9 @@
 const mysql = require('mysql2/promise');
 require('dotenv').config();
+const dbConfig = require('./local-db-config');
 
 async function solidify() {
-  const conn = await mysql.createConnection({
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'the_greggory_systems_and_strategy_firm_db_main'
-  });
+  const conn = await mysql.createConnection(dbConfig);
 
   try {
     const email = 'brianmwanza651@gmail.com';

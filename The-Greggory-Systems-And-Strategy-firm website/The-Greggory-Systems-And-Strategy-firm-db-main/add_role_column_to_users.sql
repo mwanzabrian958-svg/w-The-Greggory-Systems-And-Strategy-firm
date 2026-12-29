@@ -7,7 +7,7 @@
 --   write that needs a created_by admin user.
 --   This ALTER is idempotent. Note: "ADD COLUMN IF NOT EXISTS" is MariaDB-only
 --   syntax and is a parse error (1064) on MySQL 8, which is what the cloud
---   database (Aiven) runs -- so the column is guarded with an information_schema
+--   database runs -- so the column is guarded with an information_schema
 --   lookup and a prepared statement instead. The seed dump already declares
 --   `role`, so on a fresh install this is a no-op; it only matters for
 --   databases created before that column landed.

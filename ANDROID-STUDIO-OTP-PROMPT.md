@@ -69,7 +69,7 @@ C. Verify UI flow (VerifyActivity/Fragment + ViewModel):
 D. Existing calls stay untouched (login/profile/dashboard, user_projects,
    notifications/me, project_reports, invoices/quotes/signatures/change_requests,
    sessions). Required tables: users, user_projects, notifications,
-   project_reports. HTTPS → Express → pool (XAMPP :3306, failover Aiven :28067).
+   project_reports. HTTPS → Express → local XAMPP MySQL (:3306).
 
 ## 3. Constraints
 Kotlin + coroutines, Retrofit + Moshi/Gson (as project uses). No hardcoded

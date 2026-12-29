@@ -65,7 +65,7 @@ const indexSql = "ALTER TABLE users ADD UNIQUE KEY uniq_users_google_id (google_
     process.exit(0);
   } catch (error) {
     console.error("!!  failed:", error.code || "", error.message);
-    console.error("    The script uses the same endpoints as the app (XAMPP locally / Aiven in the cloud).");
+    console.error("    The script uses the local XAMPP database configuration.");
     console.error("    Start XAMPP first if this is a local run, or check DB_* in .env.");
     process.exit(1);
   }

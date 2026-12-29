@@ -1,5 +1,5 @@
 // Verifies the exact queries backend/routes/fcm.js runs now succeed against the
-// live cloud DB (they used to fail with "Unknown column 'fcm_token'").
+// configured local database (they used to fail with "Unknown column 'fcm_token'").
 // Run: node scripts/verify-fcm-columns.js
 require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
 require('../backend/config/database');

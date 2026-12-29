@@ -1,6 +1,6 @@
 // Shared invoice/receipt → FCM push helper.
 //
-// Pipeline: [ Aiven MySQL ] ──► [ Render Backend ] ──► [ Firebase (FCM) ]
+// Pipeline: [ Local XAMPP MySQL ] ──► [ API Backend ] ──► [ Firebase (FCM) ]
 //              ──► [ Client Android Phone ] (display + cache receipt/report)
 //
 // Why this exists: POST /api/invoices and the M-Pesa callback each wrote an

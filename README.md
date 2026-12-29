@@ -1,13 +1,12 @@
 # The Greggory Systems And Strategy Firm
 
-## 🚀 One-Click Production Deployment
+## Local database
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mwanzabrian958-svg/w-The-Greggory-Systems-And-Strategy-firm.git)
-
-- **Frontend + Backend** — one free Render service; the button reads `render.yaml` (root) and pre-fills everything.
-- **MySQL database** — create the free one first at [Aiven](https://console.aiven.io/signup) → *MySQL* → *Free plan*, then paste its Host/Port/User/Password into the Render prompts.
-- **Full walkthrough & env-var table** — [`docs/DEPLOYMENT-FREE-STACK.md`](The-Greggory-Systems-And-Strategy-firm%20website/docs/DEPLOYMENT-FREE-STACK.md); sanity-check secrets locally with `node scripts/validate-env.js`.
-- **After the first deploy** — set the `SITE_URL` repository variable in GitHub (*Settings → Secrets and variables → Actions → Variables*) so the keep-alive pinger targets your URL.
+The application uses the existing local XAMPP MySQL database, managed through
+phpMyAdmin. Cloud MySQL and remote database fallbacks are not configured.
+Setup instructions: [`docs/DEPLOYMENT-FREE-STACK.md`](The-Greggory-Systems-And-Strategy-firm%20website/docs/DEPLOYMENT-FREE-STACK.md).
+Render may serve the frontend, but database-backed API features require the
+backend to run on the same machine as XAMPP.
 
 Welcome to the central repository of **The Greggory Systems And Strategy Firm**. We are an elite, multi-disciplinary consultancy firm that merges high-level strategy with advanced systems engineering to solve the world's most complex business challenges.
 

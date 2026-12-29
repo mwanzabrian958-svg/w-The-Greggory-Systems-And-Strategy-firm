@@ -1,13 +1,6 @@
 require('dotenv').config();
 const mysql = require('mysql2/promise');
-
-const dbConfig = {
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'the_greggory_systems_and_strategy_firm_db_main',
-  port: process.env.DB_PORT || 3306
-};
+const dbConfig = require('./local-db-config');
 
 async function migrate() {
   let connection;

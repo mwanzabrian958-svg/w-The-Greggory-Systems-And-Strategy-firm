@@ -3,6 +3,10 @@
 All SQL for The Greggory Systems And Strategy Firm lives in this folder.
 Database name: `the_greggory_systems_and_strategy_firm_db_main`
 
+The application uses this database only on local XAMPP. Do not run the full
+seed dump against an existing database: it starts with `DROP DATABASE`.
+Existing XAMPP data is retained by the local-only application setup.
+
 ## Files
 
 | File | Purpose | Run when |
@@ -26,7 +30,7 @@ Database name: `the_greggory_systems_and_strategy_firm_db_main`
 
 - `schema-sync.json` intentionally stays in `database/` (not here) because it is
   `require()`d by `scripts/sync-db-tables.js` and `scripts/compare-seed-vs-phpmyadmin.js`.
-- `scripts/initialize-db.js`, `scripts/import-if-empty.js` and
+- `scripts/initialize-db.js` and
   `scripts/compare-seed-vs-phpmyadmin.js` load the seed dump from this folder.
 - The password-reset columns (`password_reset_token`, `password_reset_expires`,
   `password_reset_attempts`, etc.) are created at boot by
@@ -51,9 +55,9 @@ Database name: `the_greggory_systems_and_strategy_firm_db_main`
   users(id)`, so a top-to-bottom import with referential integrity on failed
   with errno 150. The dump now disables checks after the `SQL_MODE` line and
   re-enables them in its final line. `scripts/initialize-db.js` does the same
-  around its statement loop; `scripts/import-if-empty.js` already did.
+  around its statement loop.
 - **`ADD COLUMN IF NOT EXISTS` removed** (MariaDB-only; a parse error on the
-  MySQL 8 cloud database). Replaced with an `information_schema` probe in both
+  MySQL 8 database). Replaced with an `information_schema` probe in both
   this folder's `add_role_column_to_users.sql` and
   `backend/routes/users.js` -> `ensurePasswordResetColumns()`.
 - `check_users_table.sql` pointed at `..._firm_db`; corrected to

@@ -11,11 +11,8 @@
  */
 
 require("dotenv").config();
-const mysql = require("mysql2");
-const { cloudEndpoints, clean, DB_NAME } = require("../server/config/dbEndpoints");
-
-// Both modes target application cloud endpoints. With --cloud, target the
-// primary cloud endpoint directly instead of using the shared cloud pool.
+// The seed always uses the shared local XAMPP pool; remote database modes have
+// been removed.
 //
 // Lazy on purpose: the connection is only created on the first real query, so
 // `require("./seed-auth-mappings")` (e.g. from scripts/preflight-db.js to reuse
@@ -23,21 +20,9 @@ const { cloudEndpoints, clean, DB_NAME } = require("../server/config/dbEndpoints
 let _query = null;
 function query(sql, values) {
   if (!_query) {
-    if (process.argv.includes("--cloud")) {
-      const mysql = require("mysql2");
-      const cloud = cloudEndpoints()[0];
-      if (!cloud) {
-        console.error("No cloud endpoint configured (DB_HOST unset)");
-        process.exit(1);
-      }
-      const conn = mysql.createConnection({ ...clean(cloud), database: DB_NAME });
-      _query = (s, v) => conn.promise().query(s, v);
-      console.log("[SEED] targeting CLOUD endpoint:", cloud.host + ":" + cloud.port);
-    } else {
-      const db = require("../backend/config/database");
-      _query = (s, v) => db.promise().query(s, v);
-      console.log("[SEED] targeting cloud endpoint pool");
-    }
+    const db = require("../backend/config/database");
+    _query = (s, v) => db.promise().query(s, v);
+    console.log("[SEED] targeting local XAMPP MySQL");
   }
   return _query(sql, values);
 }

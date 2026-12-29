@@ -9,34 +9,24 @@
  *       database/schema-sync.json. Run on the dev machine whenever the
  *       phpMyAdmin schema changes, then commit the manifest.
  *
- *   node scripts/sync-db-schema.js [--env-file <path>]
- *       Applies the manifest to the database described by the environment
- *       (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SSL) — i.e. the
- *       production cloud DB on Render. Idempotent: creates only missing
- *       tables, adds only missing columns, NEVER touches data. Intended to
- *       run on every boot:  import-if-empty && sync-db-schema && server
+ *   node scripts/sync-db-schema.js
+ *       Applies the manifest to the configured local XAMPP database.
+ *       Idempotent: creates only missing tables, adds only missing columns,
+ *       and never changes row data.
  */
 const fs = require("fs");
 const path = require("path");
 const mysql = require("mysql2/promise");
 
-// dotenv must load BEFORE server/config/dbEndpoints — that module throws at
-// require() time when DB_NAME is unset, which made the --env-file mode below
-// (documented at the top of this file) unusable from a cold shell: the argv
-// handling sat AFTER the require that already blew up.
-const envIdx = process.argv.indexOf("--env-file");
-if (envIdx > -1 && process.argv[envIdx + 1]) {
-  require("dotenv").config({ path: process.argv[envIdx + 1] });
-} else {
-  require("dotenv").config();
-}
+require("dotenv").config();
 
 const {
-  endpoints: dbEndpoints,
+  applicationEndpoints: dbEndpoints,
   noMySqlEndpointError,
 } = require("../server/config/dbEndpoints");
 
-const DB = process.env.DB_NAME || "the_greggory_systems_and_strategy_firm_db_main";
+const DB = dbEndpoints()[0]?.database;
+if (!DB) throw noMySqlEndpointError();
 const MANIFEST = path.join(__dirname, "..", "database", "schema-sync.json");
 
 // Columns the application code requires on mpesa_transactions, independent of
@@ -68,15 +58,15 @@ const MPESA_REQUIRED = {
 // Columns the application code requires on `users`, independent of manifest
 // freshness — the same list capture() folds into the manifest.
 //
-// WHY THIS EXISTS: the committed manifest was captured before these columns
-// existed, and a fresh cloud DB is seeded from the SQL dump (which lacks them).
+// WHY THIS EXISTS: the committed manifest may predate these columns, and the
+// SQL dump may not include them.
 // register does `INSERT INTO users (... auth_token ...)`, login does
 // `UPDATE users SET auth_token = ? ...`, and authenticateUser/clientAuth read
 // that column as the legacy token fallback — so a users table without it
 // answers EVERY signup and every login with
 //   500 {"success":false,"message":"Unknown column 'auth_token' in 'field list'"}
 // Adding them here means the boot-time sync heals that on any database it is
-// pointed at, instead of only on the dev machine that ran --capture.
+// pointed at, instead of only on the machine that ran --capture.
 const USERS_CODE_COLUMNS = {
   name: "users",
   columns: [
@@ -100,36 +90,18 @@ const USERS_CODE_COLUMNS = {
   ],
 };
 
-// Pick the endpoint that will actually receive the manifest, and remember it
-// for the rest of the run. Cached so we don't re-probe each call.
-//
-// The probe must select DB explicitly. Probing the endpoint's OWN database
-// (each endpoint carries its own `database` from dbEndpoints) reports local
-// XAMPP as reachable even when DB_NAME names a database that only exists on
-// the cloud — the run then connected to local and asked for the cloud database
-// name, failing with ER_BAD_DB_ERROR. Selecting DB here makes the probe prove
-// what we actually need: an endpoint that holds the target database.
+// Validate the configured local database once before applying the manifest.
 let _resolved;
 async function resolveEndpoint() {
   if (_resolved) return _resolved;
   const configuredEndpoints = dbEndpoints();
   if (configuredEndpoints.length === 0) throw noMySqlEndpointError();
-  let lastErr;
-  for (const cfg of configuredEndpoints) {
-    const { label, ...opts } = cfg;
-    try {
-      const probe = await mysql.createConnection({ ...opts, database: DB, connectTimeout: 4000 });
-      await probe.end();
-      _resolved = opts;
-      console.log(`[sync] using endpoint ${label || opts.host}:${opts.port} (database ${DB})`);
-      return _resolved;
-    } catch (e) {
-      lastErr = e;
-      console.log(`[sync] endpoint ${label || opts.host}:${opts.port} has no "${DB}" (${e.code || e.message})`);
-    }
-  }
-
-  throw lastErr || new Error("No MySQL endpoint reachable");
+  const { label, ...opts } = configuredEndpoints[0];
+  const probe = await mysql.createConnection({ ...opts, database: DB, connectTimeout: 4000 });
+  await probe.end();
+  _resolved = opts;
+  console.log(`[sync] using local XAMPP database ${DB}`);
+  return _resolved;
 }
 
 async function baseConfig() {
@@ -137,44 +109,14 @@ async function baseConfig() {
   return { ...cfg, connectTimeout: 15000 };
 }
 
-// The endpoint resolved by resolveEndpoint() is the authority on TLS. It was
-// built by dbEndpoints.js, which sets `ssl` ONLY for hosts that need it (a
-// managed/remote MySQL such as Aiven) and omits the key entirely for local
-// XAMPP/MariaDB. Overriding that with the global DB_SSL is what broke this
-// script: DB_SSL=true plus a local endpoint made it attempt TLS against
-// MariaDB and die with "Server does not support secure connection".
-// So: presence of the key decides. The global flag is only a fallback for a
-// config object that carries no opinion at all.
-function sslFor(cfg) {
-  if (cfg && Object.prototype.hasOwnProperty.call(cfg, "ssl")) return cfg.ssl;
-  return process.env.DB_SSL === "true"
-    ? { minVersion: "TLSv1.2", rejectUnauthorized: false }
-    : undefined;
-}
-
 async function targetConfig() {
   const cfg = await baseConfig();
-  const ssl = sslFor(cfg);
-  return { ...cfg, database: DB, ...(ssl ? { ssl } : {}) };
+  return { ...cfg, database: DB };
 }
 
 async function ensureDatabase(cfg) {
-  try {
-    const c = await mysql.createConnection(cfg);
-    await c.end();
-  } catch (e) {
-    if (e.code !== "ER_BAD_DB_ERROR") throw e;
-    // Connect WITHOUT a database to create it, using the same SSL decision.
-    const base = await baseConfig();
-    const ssl = sslFor(base);
-    const c = await mysql.createConnection({
-      ...base,
-      connectTimeout: 15000,
-      ...(ssl ? { ssl } : {}),
-    });
-    await c.query(`CREATE DATABASE IF NOT EXISTS \`${DB}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
-    await c.end();
-  }
+  const connection = await mysql.createConnection(cfg);
+  await connection.end();
 }
 
 // Build a column definition from information_schema metadata. Generated
@@ -316,7 +258,7 @@ async function apply() {
   // capture() folds into the manifest. Without this, a users table provisioned
   // from the SQL dump has no auth_token and every register/login answers 500
   // "Unknown column 'auth_token' in 'field list'" (the exact failure this fixes:
-  // signup and sign-in were both dead on the cloud DB until the column existed).
+  // signup and sign-in were both dead until the column existed).
   try {
     const [c] = await conn.query("SHOW COLUMNS FROM `users`");
     const have = new Set(c.map((r) => r.Field));
@@ -444,7 +386,7 @@ async function apply() {
     `[sync] done - tables created: ${created}, columns added: ${addedCols}${errors.length ? `, ERRORS: ${errors.length}` : ""}`
   );
   errors.forEach((e) => console.error(`[sync]   !! ${e}`));
-  // Never block the server boot on sync problems — same policy as import-if-empty.
+  // Never block the server boot on schema sync problems.
 }
 
 (async () => {

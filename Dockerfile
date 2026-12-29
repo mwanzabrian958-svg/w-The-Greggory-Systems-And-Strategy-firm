@@ -45,10 +45,8 @@ COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/server.js ./server.js
 COPY --from=build /app/server ./server
 COPY --from=build /app/backend ./backend
-# The seed dump moved out of database/ into its own folder. Both bootstrap
-# scripts (import-if-empty.js, sync-db-schema.js) resolve the dump from
-# ../The-Greggory-Systems-And-Strategy-firm-db-main, so the WHOLE folder must be
-# present in the runtime image or the first boot cannot seed the cloud database.
+# The SQL seed dump lives outside database/. Keep its folder in the image so
+# local database setup tools can find it when explicitly run by an operator.
 COPY --from=build /app/The-Greggory-Systems-And-Strategy-firm-db-main ./The-Greggory-Systems-And-Strategy-firm-db-main
 COPY --from=build /app/database ./database
 COPY --from=build /app/scripts ./scripts
@@ -58,10 +56,9 @@ COPY --from=build /app/index.html ./index.html
 COPY --from=build /app/seo.config.json ./seo.config.json
 
 RUN npm install --no-audit --no-fund --omit=dev \
- && mkdir -p backups uploads public
+ && mkdir -p uploads public
 
 EXPOSE 3000
-# Mirror render.yaml: bootstrap the (possibly empty) cloud MySQL, sync the
-# schema manifest, then serve the API + SPA. Both bootstrap scripts are
-# idempotent and exit 0 even when the DB is unreachable, so the site still boots.
-CMD ["sh", "-c", "node scripts/import-if-empty.js && node scripts/sync-db-schema.js && node server.js"]
+# XAMPP is local to the developer's machine and is not reachable from this
+# container. Start the API without running local database setup scripts.
+CMD ["node", "server.js"]

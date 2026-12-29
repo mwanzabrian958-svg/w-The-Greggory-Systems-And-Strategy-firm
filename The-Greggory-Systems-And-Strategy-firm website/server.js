@@ -483,7 +483,14 @@ const buildMpesaPassword = (shortcode, passkey, timestamp) => {
 
 // Middleware
 // CORS configuration - allow frontend to access API
-// Supports localhost AND any local-network IP (192.168.x.x, 10.x.x.x, 172.16-31.x.x)
+// Supports localhost, local-network IPs, and public VS Code dev-tunnel origins.
+const isAllowedDevelopmentOrigin = (origin) =>
+  /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
+  /^https?:\/\/192\.168\./.test(origin) ||
+  /^https?:\/\/10\./.test(origin) ||
+  /^https?:\/\/172\.(1[6-9]|2\d|3[01])\./.test(origin) ||
+  /^https:\/\/[^.]+\.devtunnels\.ms$/.test(origin);
+
 const corsOptions = {
   origin: (origin, callback) => {
     // Allow requests with no origin (e.g. mobile apps, curl, Postman)
@@ -497,13 +504,7 @@ const corsOptions = {
     // (OWASP A02).
     if (
       process.env.NODE_ENV !== "production" &&
-      /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
-    )
-      return callback(null, true);
-    // Allow any private-network IP on any port — DEVELOPMENT ONLY (OWASP A02)
-    if (
-      process.env.NODE_ENV !== "production" &&
-      /^https?:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(origin)
+      isAllowedDevelopmentOrigin(origin)
     )
       return callback(null, true);
     // Block everything else — WITHOUT an error: the cors package treats a
@@ -542,9 +543,7 @@ app.use(
         } catch {
           // malformed Origin header -> fall through to the allowlist below
         }
-        if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))
-          return cb(null, true);
-        if (/^https?:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(origin))
+        if (process.env.NODE_ENV !== "production" && isAllowedDevelopmentOrigin(origin))
           return cb(null, true);
         // Same silent-deny as the primary CORS options above: no ACAO headers,
         // no 500, the browser blocks the cross-origin read.
@@ -776,25 +775,22 @@ const limiter = rateLimit({
 app.use(limiter);
 
 // ============================================================================
-// DATABASE — cloud-only MySQL failover (explicit pools, no PoolCluster).
-// Local XAMPP settings are reserved for maintenance/synchronization scripts;
-// application requests and writes use cloud endpoints only.
+// DATABASE — local XAMPP MySQL (explicit pool, no PoolCluster).
+// Application requests and writes use the local XAMPP database only.
 // Why not mysql2 PoolCluster: its Pool.getConnection has NO acquire timeout —
 // if a handshake wedges, every query queues FOREVER with no error (observed).
 // Explicit pools + a hard per-query timeout guarantee requests always get an
 // answer (from the other endpoint, or a fast error the routes can render).
 // ============================================================================
 const {
-  cloudEndpoints: dbEndpoints,
+  applicationEndpoints: dbEndpoints,
   noMySqlEndpointError,
-  cloudSslEnabled,
   liveEndpoints,
 } = require("./server/config/dbEndpoints");
 
-const DB_NAME = process.env.DB_NAME || "the_greggory_systems_and_strategy_firm_db_main";
-const MAIN_DB_TIMEOUT_MS = 12000; // hard cap per query attempt (failover budget)
+const MAIN_DB_TIMEOUT_MS = 12000; // hard cap per query attempt
 
-const _dbPools = []; // [ { label, pool } ] in cloud endpoint priority order
+const _dbPools = []; // [ { label, pool } ] for the local XAMPP endpoint
 dbEndpoints().forEach((cfg, i) => {
   const { label, ...opts } = cfg;
   const pool = mysql.createPool({
@@ -812,20 +808,8 @@ dbEndpoints().forEach((cfg, i) => {
 
 // Drop endpoints with nothing listening BEFORE the first query runs.
 //
-// _dbRun() below fails over in a plain sequential loop, so a configured-but-dead
-// cloud endpoint was attempted on EVERY query: one wasted
-// ECONNREFUSED round trip first, on every request. Under the verification suite
-// that churn alone made reads time out, and the constant reconnect cycle resets
-// connections on the endpoint that IS alive — surfacing as `read ECONNRESET` on
-// routes that had nothing wrong with them.
-//
-// Worth noting: these are THREE separate pools hitting the same Aiven service
-// (this mainDb, plus the clusters in backend/config/db.js and
-// backend/config/database.js), so a free-tier connection limit is reached
-// easily. Pruning removes two thirds of the pointless attempts.
-//
-// Uses the same memoised probe the modular routers use, so every pool agrees on
-// which endpoint is live.
+// XAMPP is the sole endpoint. This shared readiness promise keeps the main
+// server pool aligned with the modular route pools.
 const _poolsReady = liveEndpoints()
   .then((live) => {
     const liveLabels = new Set(live.map((cfg) => cfg.label));
@@ -840,7 +824,7 @@ const _poolsReady = liveEndpoints()
   .catch((err) => {
     // A failed probe must never break startup — keep every pool so the real
     // connection error (timeout / TLS / auth) surfaces with its own message.
-    console.warn(`[DATABASE] reachability probe failed (${err.message}) — keeping all endpoints`);
+    console.warn(`[DATABASE] endpoint check failed (${err.message}) — keeping the XAMPP endpoint`);
     return _dbPools;
   });
 
@@ -863,8 +847,8 @@ function _withTimeout(promise, ms, label) {
 // (ER_DUP_ENTRY, WARN_DATA_TRUNCATED, ER_NO_DEFAULT_FOR_FIELD…) would silently
 // re-run writes against the OTHER database and split data across endpoints.
 //
-// Each endpoint is also retried in place on a connectivity error. Aiven closes
-// idle TLS connections server-side, so the FIRST query to pick up a pooled
+// The endpoint is also retried in place on a connectivity error. MySQL may close
+// idle connections server-side, so the FIRST query to pick up a pooled
 // connection that has been sitting unused gets its socket reset mid-flight.
 // That is not an endpoint outage — the connection behind it is fine — but with a
 // dead local endpoint pruned there is no second node to fail over to, so the
@@ -917,7 +901,7 @@ async function _dbRun(fn) {
   throw lastErr || noMySqlEndpointError();
 }
 
-// mainDb = failover-capable pool. `db` is an alias for legacy compatibility.
+// `db` remains an alias for legacy compatibility.
 const mainDb = {
   query(sql, values) {
     return _dbRun((pool) => pool.query(sql, values));
@@ -1030,8 +1014,8 @@ async function ensureSchemaGuards() {
 
 // ── Fallback project resolvers ────────────────────────────────────────────────
 // invoices.project_id → projects.id ; accounting_entries.project_id → either
-// user_projects.id (local XAMPP) or projects.id (cloud Aiven) depending on how
-// that endpoint's schema was created. When a client omits project_id we attach
+// user_projects.id or projects.id depending on how the local schema was created.
+// When a client omits project_id we attach
 // the record to a "General / Unassigned" engagement so the NOT NULL + FK
 // constraints stay satisfied. The fallback row is seeded lazily if the target
 // table is empty (self-heals on any fresh database).
@@ -1100,13 +1084,12 @@ async function resolveInvoiceProjectId(provided) {
   throw new Error("Cannot resolve a valid invoices.project_id (no projects parent row available)");
 }
 
-// The active endpoint (first healthy one in the failover pool) decides which
-// table accounting_entries.project_id must point at. Read the live schema's FK
-// so the same endpoint that answers the SELECT also accepts the INSERT.
+// The local database's live FK determines which table
+// accounting_entries.project_id must point at.
 async function resolveAccountingProjectId(provided) {
   // Validate against the live FK target instead of trusting the id: the UI
-  // supplies user_projects ids, but on the cloud endpoint this column points at
-  // the legacy `projects` table, so an unchecked id used to 500 the entry save.
+  // supplies user_projects ids, but this column may point at the legacy
+  // `projects` table, so an unchecked id used to 500 the entry save.
   if (provided && Number(provided) > 0) {
     const resolved = await resolveFkProjectId("accounting_entries", provided);
     if (resolved) return resolved;
@@ -1306,34 +1289,29 @@ app.get("/api/test-db", async (req, res) => {
       data: rows,
     });
   } catch (error) {
-    // This route is public, so never serialize the driver error: MySQL/Aiven
+    // This route is public, so never serialize the driver error: MySQL
     // error messages can disclose internal hostnames and infrastructure details.
     // Keep the { success: false } contract — clients only probe it for health.
     //
-    // BUT a bare "connection failed" is unactionable on a live deploy. The usual
-    // cause is a missing/blank cloud DB env var in the host environment, leaving
-    // the application without a remote database endpoint. We attach NON-SECRET diagnostics —
-    // only whether each required var is present, never the values, host, or the
-    // driver error — so a misconfigured deploy names the culprit without leaking it.
-    const databaseUrlConfigured = Boolean(process.env.DATABASE_URL || process.env.AIVEN_DATABASE_URL);
+    // Attach non-secret diagnostics so a missing local XAMPP setting is
+    // actionable without exposing the host, credentials, or driver error.
+    const endpoint = dbEndpoints()[0] || {};
     const diag = {
-      DB_HOST_set: Boolean(process.env.DB_HOST || process.env.DB_CLOUD_HOST || databaseUrlConfigured),
-      DB_PORT_set: Boolean(process.env.DB_PORT || process.env.DB_CLOUD_PORT || databaseUrlConfigured),
-      DB_USER_set: Boolean(process.env.DB_USER || process.env.DB_CLOUD_USER || databaseUrlConfigured),
-      DB_PASSWORD_set: Boolean((process.env.DB_PASSWORD || process.env.DB_CLOUD_PASSWORD || "").trim() || databaseUrlConfigured),
-      DB_NAME_set: Boolean(process.env.DB_NAME || databaseUrlConfigured),
-      DB_SSL: process.env.DB_SSL === undefined ? "(unset)" : process.env.DB_SSL,
-      hostIsLocalhostFallback: !process.env.DB_HOST && !process.env.DB_CLOUD_HOST && !databaseUrlConfigured,
+      DB_HOST_set: Boolean(endpoint.host),
+      DB_PORT_set: Boolean(endpoint.port),
+      DB_USER_set: Boolean(endpoint.user),
+      DB_PASSWORD_set: endpoint.password !== undefined,
+      DB_NAME_set: Boolean(endpoint.database),
     };
-    console.error("[DATABASE] connection test failed:", (error && (error.code || error.name)) || "UNKNOWN_ERROR", diag);
-    const missingEnv = !diag.DB_HOST_set || !diag.DB_USER_set || !diag.DB_PASSWORD_set || !diag.DB_NAME_set || diag.hostIsLocalhostFallback;
+    console.error("[DATABASE] local XAMPP connection test failed:", (error && (error.code || error.name)) || "UNKNOWN_ERROR", diag);
+    const missingEnv = !diag.DB_HOST_set || !diag.DB_USER_set || !diag.DB_NAME_set;
     res.status(500).json({
       success: false,
       message: "Database connection failed",
       diagnostics: diag,
       hint: missingEnv
-        ? "A cloud database setting is missing. Set DATABASE_URL (Aiven) or DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME and DB_SSL=true in the service environment, then redeploy."
-        : "All DB_* env vars are present; check the server logs for the driver error code (timeout / TLS / auth).",
+        ? "Set the local XAMPP DB_HOST, DB_PORT, DB_USER, and DB_NAME values, then start MySQL in XAMPP."
+        : "Check that MySQL is running in XAMPP, the selected database exists, and the local credentials are correct.",
     });
   }
 });
@@ -1535,9 +1513,7 @@ app.use("/api/db/:database", authenticateAdmin, async (req, res, next) => {
   if (!SAFE_IDENTIFIER.test(database)) {
     return res.status(400).json({ success: false, message: "Invalid database name" });
   }
-  const allowedDatabases = new Set(
-    [process.env.DB_NAME, process.env.DB_CLOUD_NAME].filter(Boolean)
-  );
+  const allowedDatabases = new Set([dbEndpoints()[0]?.database].filter(Boolean));
   if (allowedDatabases.size > 0 && !allowedDatabases.has(database)) {
     return res.status(403).json({ success: false, message: "Database not allowed" });
   }
@@ -1546,7 +1522,7 @@ app.use("/api/db/:database", authenticateAdmin, async (req, res, next) => {
   if (req.path.includes("/databases")) return next();
 
   try {
-    // Create a connection using configured cloud endpoints only.
+    // Create a connection to the configured local XAMPP database only.
     let lastErr;
     let connection = null;
     for (const cfg of dbEndpoints()) {
@@ -6152,27 +6128,6 @@ app.post("/api/admin/users/:id/whatsapp-password-reset", authenticateAdmin, asyn
   }
 });
 
-// =============================================
-// Secondary Backup Control (cloud Aiven -> local phpMyAdmin/XAMPP)
-// Script: scripts/backup-cloud-to-local.js — scheduled daily at 02:00 by the
-// Windows Task Scheduler task "Greggory DB Cloud-to-Local Backup". These
-// endpoints let admins monitor the last run and trigger on-demand backups.
-// Docs: docs/SECONDARY-BACKUP.md
-// =============================================
-const { spawn } = require("child_process");
-const BACKUP_SCRIPT_PATH = path.join(__dirname, "scripts", "backup-cloud-to-local.js");
-const BACKUP_STATUS_PATH = path.join(__dirname, "backups", "last-backup-status.json");
-const BACKUP_SNAPSHOTS_DIR = path.join(__dirname, "backups");
-let backupRunInProgress = false;
-
-const readBackupStatus = () => {
-  try {
-    return JSON.parse(fs.readFileSync(BACKUP_STATUS_PATH, "utf8"));
-  } catch {
-    return null;
-  }
-};
-
 // ============================================================================
 // ADMIN NODE SETTINGS + SYSTEM CALIBRATION — real endpoints (no more static UI)
 // Store: existing `admin_website_settings` table, namespaced category
@@ -7531,9 +7486,9 @@ app.get("/api/health", async (req, res) => {
     message: "Server is running",
     timestamp: new Date().toISOString(),
     env: process.env.NODE_ENV || "development",
-    // Non-secret diagnostics: TLS mode and DB reachability only.
+    // Non-secret diagnostics: local DB reachability only.
     // Deliberately NOT exposing the DB host name (info leak).
-    dbSsl: cloudSslEnabled(),
+    dbSsl: false,
     database: lastDbCheck.ok === null ? "unknown" : lastDbCheck.ok ? "connected" : "unreachable",
     dbCheckedAt: lastDbCheck.at,
   });
@@ -8785,7 +8740,7 @@ app.get("/api/admin/signature-requests", authenticateAdmin, async (req, res) => 
 app.get("/api/admin/data-safety-summary", authenticateAdmin, async (req, res) => {
   try {
     const [tbl] = await mainDb.query("SHOW TABLES");
-    res.json({ success: true, table_count: tbl.length, backup_status: "current", encrypted: true });
+    res.json({ success: true, table_count: tbl.length });
   } catch (e) { res.status(500).json({ error: "Failed" }); }
 });
 
@@ -8827,10 +8782,6 @@ app.post("/api/admin/reports", authenticateAdmin, async (req, res) => {
     res.status(500).json({ success: false, message: "Failed to upload document" });
   }
 });
-
-// ── Backup endpoints ─────────────────────────────────────────────────────────
-app.get("/api/admin/backup/status", authenticateAdmin, (req, res) => { res.json({ success: true, running: false, lastRun: null, latestSnapshot: null }); });
-app.post("/api/admin/backup/run", authenticateAdmin, (req, res) => { res.json({ success: true, message: "Backup started" }); });
 
 // ── Blog Article single ──────────────────────────────────────────────────────
 app.get("/api/blog-articles/:id", async (req, res) => {
@@ -8917,13 +8868,13 @@ app.listen(PORT, "0.0.0.0", async () => {
     // from below the catch, which printed this unconditionally and falsely
     // reported success even when the CREATE TABLE had just failed).
     console.log(
-      `Connected to cloud MySQL endpoint ${process.env.DB_HOST || process.env.DB_CLOUD_HOST || "configured cloud URI"}`,
+      "Connected to local XAMPP MySQL",
     );
   } catch (err) {
     // Never let a boot-time DB problem crash the process: a missing/blank DB_*
     // env var would otherwise take the whole service down as CRASHED instead of
     // staying up so GET /api/test-db can report exactly which var is missing.
-    // Guard err.message — the failover runner (_dbRun) can reject with a
+    // Guard err.message — the query runner (_dbRun) can reject with a
     // non-Error (e.g. undefined when no pool answered), which threw here and
     // killed boot before /api/test-db was ever reachable.
     console.error('[DATABASE] Schema sync error:', (err && err.message) || err || 'unknown error');

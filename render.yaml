@@ -8,10 +8,8 @@
 # How to use:
 #   1. Push this repo to GitHub.
 #   2. https://dashboard.render.com/blueprints -> "New Blueprint Instance"
-#      -> pick this repo. Render reads this file and prompts for the
-#      `sync: false` secrets below (paste them from your local .env and from
-#      your free Aiven MySQL service — see docs/DEPLOYMENT-FREE-STACK.md).
-#   3. Apply. First boot auto-imports database/*.sql into the empty cloud DB.
+#      -> pick this repo. Render can host the web app, but cannot connect to
+#      XAMPP running on your PC. Database-backed API routes work locally only.
 # ==========================================================================
 services:
   - type: web
@@ -27,12 +25,7 @@ services:
     # devDependencies, so vite would be missing and `npm run build` would fail
     # with "vite: not found".
     buildCommand: npm install --no-audit --no-fund --include=dev && npm run build
-    # import-if-empty seeds the cloud MySQL once (from the
-    # The-Greggory-Systems-And-Strategy-firm-db-main/ seed dump), then
-    # sync-db-schema adds the tables the seed dump doesn't carry (currencies,
-    # properties, knowledge_base, auth_*, etc. — see database/schema-sync.json).
-    # Both are idempotent and exit 0 even on error, so they never block boot.
-    startCommand: node scripts/import-if-empty.js && node scripts/sync-db-schema.js && node server.js
+    startCommand: node server.js
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
@@ -46,48 +39,17 @@ services:
       # bundler garbage-collects before the container gets OOM-killed mid-build.
       - key: NODE_OPTIONS
         value: --max-old-space-size=460
-      # ---- Google Sign-In (frontend client ID, not a secret) ----\n      # Needed for the Google Sign-In button to render in production.\n      # Get from: https://console.cloud.google.com/apis/credentials\n      # (the client ID is not a secret - it ships in the frontend bundle)\n      - key: VITE_GOOGLE_CLIENT_ID\n        sync: false\n      # ---- SEO / Site URL ----\n      # Drives sitemap.xml, robots.txt, canonical and og:url at BUILD time.\n      # Set to the live URL (e.g. https://w-the-greggory-systems-and-strategy-firm-1vf9.onrender.com)\n      # Falls back to Render's RENDER_EXTERNAL_URL if left blank.\n      - key: SITE_URL\n        sync: false\n      # ---- Cloud MySQL (Aiven free tier) ----
-      # Use DATABASE_URL with Aiven's mysql:// service URI, OR the split DB_*
-      # variables below. The URI's path supplies DB_NAME and ssl-mode=REQUIRED
-      # is honored by server/config/dbEndpoints.js.
-      - key: DATABASE_URL
+      # ---- Google Sign-In (frontend client ID, not a secret) ----
+      # Needed for the Google Sign-In button to render in production.
+      # Get from: https://console.cloud.google.com/apis/credentials
+      # (the client ID is not a secret - it ships in the frontend bundle)
+      - key: VITE_GOOGLE_CLIENT_ID
         sync: false
-      - key: DB_SSL
-        value: "true"
-      # Optional Render-side override for Aiven CA rotation. The repository
-      # also ships the verified current CA as server/config/aiven-ca.pem.
-      - key: DB_CA_PEM
+      # ---- SEO / Site URL ----
+      # Drives sitemap.xml, robots.txt, canonical and og:url at BUILD time.
+      # Set to the live URL or leave blank to use Render's service URL.
+      - key: SITE_URL
         sync: false
-      - key: DB_HOST
-        sync: false
-      - key: DB_PORT
-        sync: false
-      - key: DB_USER
-        sync: false
-      - key: DB_PASSWORD
-        sync: false
-      - key: DB_NAME
-        # `sync: false` on purpose. A hardcoded `value:` here OVERRIDES whatever
-        # is entered in the Render dashboard, and this one was pinned to the old
-        # local XAMPP database name, which does not exist on the cloud host —
-        # every request then failed with ER_BAD_DB_ERROR while the dashboard
-        # showed a perfectly good value. Set the name in the dashboard instead.
-        sync: false
-      # ---- Public XAMPP fallback (hosting PC) ----
-      # Set DB_FALLBACK_HOST to the public IP/DDNS/tunnel host and expose MySQL
-      # through the hosting PC firewall/port forwarding. Aiven remains primary.
-      - key: DB_FALLBACK_HOST
-        sync: false
-      - key: DB_FALLBACK_PORT
-        sync: false
-      - key: DB_FALLBACK_USER
-        sync: false
-      - key: DB_FALLBACK_PASSWORD
-        sync: false
-      - key: DB_FALLBACK_NAME
-        sync: false
-      - key: DB_FALLBACK_SSL
-        value: "false"
       # ---- Auth / sessions (copy from local .env) ----
       - key: JWT_SECRET
         sync: false

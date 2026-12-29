@@ -13,14 +13,10 @@
  */
 require("dotenv").config();
 const mysql = require("mysql2");
+const { applicationEndpoints, clean } = require("../server/config/dbEndpoints");
 (async () => {
-  const conn = mysql.createConnection({
-    host: process.env.DB_CLOUD_HOST || process.env.DB_HOST,
-    port: Number(process.env.DB_CLOUD_PORT || process.env.DB_PORT || 3306),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-  });
+  const [endpoint] = applicationEndpoints();
+  const conn = mysql.createConnection(clean(endpoint));
   const exec = (sql) => conn.promise().query(sql).then(() => console.log("ok:", sql.split("\n")[0].slice(0, 80))).catch((e) => console.log("skip:", e.message.slice(0, 80)));
   // 1. Drop the FK that points at the legacy projects table
   const [fks] = await conn.promise().query(

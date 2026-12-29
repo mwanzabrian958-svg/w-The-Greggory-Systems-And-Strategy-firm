@@ -9,6 +9,8 @@
 const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+const { applicationEndpoints } = require('../server/config/dbEndpoints');
+const [dbEndpoint] = applicationEndpoints();
 
 // ---- Raw-file checks (BOM, duplicate keys) -------------------------------
 const envPath = path.join(__dirname, '..', '.env');
@@ -26,7 +28,6 @@ if (dups.length) console.log(`!! duplicate keys in .env: ${dups.join(', ')}`);
 
 // ---- Required for the app to boot & auth to work --------------------------
 const required = [
-  'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER',
   'JWT_SECRET', 'JWT_EXPIRES_IN', 'ADMIN_SESSION_SECRET', 'SESSION_SECRET',
   'FRONTEND_URL',
 ];
@@ -57,35 +58,30 @@ const recommended = {
   WHATSAPP_OTP_TEMPLATE_NAME: 'WhatsApp verification-code template (Authentication/Utility, 1 body param = code)',
 };
 
-// ---- Local-only: never copy these to Render --------------------------------
+// ---- Optional/local-only integrations ------------------------------------
 const localOnly = [
   'REDIS_URL', 'GOOGLE_APPLICATION_CREDENTIALS', 'GOOGLE_CLOUD_PROJECT',
-  'STORAGE_BUCKET_MEDIA', 'STORAGE_BUCKET_BACKUPS',
+  'STORAGE_BUCKET_MEDIA',
 ];
 
 // Values safe to display unmasked (non-secrets)
 const showable = new Set([
-  'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_SSL', 'NODE_ENV', 'PORT',
+  'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'NODE_ENV', 'PORT',
   'JWT_EXPIRES_IN', 'FRONTEND_URL', 'COMPANY_PHONE_NUMBER', 'COMPANY_WHATSAPP_NUMBER',
   'MPESA_SHORTCODE', 'MPESA_CALLBACK_URL', 'SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE',
   'SMTP_FROM', 'SMTP_TO', 'RATE_LIMIT_WINDOW_MS', 'RATE_LIMIT_MAX',
 ]);
 
-const isLocalDb = ['localhost', '127.0.0.1', '::1'].includes((process.env.DB_HOST || '').trim());
 const mask = (v) => (!v || !v.trim() ? 'MISSING/EMPTY' : `set (${v.trim().length} chars)`);
 const phoneOk = (v) => /^\+\d{10,15}$/.test((v || '').trim());
 
 let problems = 0;
 console.log('=== ENV VALIDATION (secret values masked) ===\n-- required --');
+console.log(`OK  local XAMPP DB = ${dbEndpoint.host}:${dbEndpoint.port}/${dbEndpoint.database}`);
 for (const k of required) {
   const v = process.env[k];
   const ok = Boolean(v && v.trim());
   if (!ok) {
-    // Empty DB_PASSWORD is normal for a local XAMPP root; fatal in the cloud.
-    if (k === 'DB_PASSWORD' && isLocalDb) {
-      console.log(`--  ${k} = empty (OK for local XAMPP; REQUIRED on Render/Aiven)`);
-      continue;
-    }
     problems++;
     console.log(`!!  ${k} = MISSING/EMPTY`);
     continue;
@@ -98,7 +94,7 @@ for (const [k, why] of Object.entries(recommended)) {
   console.log(`${process.env[k] && process.env[k].trim() ? 'OK  ' : '--  '}${k} = ${mask(process.env[k])}  # ${why}`);
 }
 
-console.log('\n-- local-only (leave UNSET on Render) --');
+console.log('\n-- optional/local-only --');
 for (const k of localOnly) console.log(`    ${k} = ${mask(process.env[k])}`);
 
 console.log('\n-- format checks --');

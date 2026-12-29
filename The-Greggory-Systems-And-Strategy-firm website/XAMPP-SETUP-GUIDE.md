@@ -87,44 +87,25 @@ The application will be available at:
 - Backend API: `http://localhost:8080`
 - phpMyAdmin: `http://localhost/phpmyadmin`
 
-## Database Backup & Restore for GitHub Safety
+## Local Database Export and Import
 
-### Automatic Backup Setup
-The project includes automated backup scripts to ensure your data is safe in GitHub.
+Database exports should remain on a private local drive. Do not commit SQL
+exports, database credentials, or `.env` files to GitHub.
 
-#### Backup Database to GitHub
-```bash
-# Run backup script
-node scripts/backup-db-github.js
-```
-
-This will:
-1. Export database to SQL file
-2. Save to `backups/` directory
-3. Create timestamped backup file
-4. You can then commit to GitHub
-
-#### Manual Backup via phpMyAdmin
+### Export via phpMyAdmin
 1. Go to `http://localhost/phpmyadmin`
 2. Select database: `the_greggory_systems_and_strategy_firm_db_main`
 3. Click **Export** tab
 4. Choose **Quick** export method
 5. Format: **SQL**
 6. Click **Go**
-7. Save the `.sql` file to `backups/` directory
-8. Commit to GitHub
+7. Save the `.sql` file outside the repository
 
-### Restore Database from GitHub
-```bash
-# Run restore script
-node scripts/restore-db-github.js
-```
-
-Or manually via phpMyAdmin:
+### Import via phpMyAdmin
 1. Go to `http://localhost/phpmyadmin`
 2. Select database: `the_greggory_systems_and_strategy_firm_db_main`
 3. Click **Import** tab
-4. Choose file from `backups/` directory
+4. Choose the private local `.sql` export
 5. Click **Go**
 
 ## XAMPP Configuration Files (Included in Project)
@@ -140,12 +121,6 @@ Website-for-The-Greggory-Systems-And-Strategy-Firm/
 │   └── httpd.conf             # Apache configuration
 ├── database/                  # Database schemas
 │   └── the_greggory_systems_and_strategy_firm_db_main.sql
-├── backups/                   # Database backups (git tracked)
-│   ├── backup-2024-01-15.sql
-│   └── backup-2024-01-16.sql
-├── scripts/                   # Backup/restore scripts
-│   ├── backup-db-github.js    # Backup to GitHub
-│   └── restore-db-github.js   # Restore from GitHub
 └── .env                       # Environment configuration
 ```
 
@@ -161,9 +136,9 @@ The backend server runs on port 8080 (configurable via PORT in .env)
 - `POST /api/developer/authenticate` - Developer login
 
 **Database Endpoints:**
-- `GET /api/db/status` - Check database connection
-- `GET /api/db/backup` - Trigger database backup
-- `POST /api/db/restore` - Restore database from backup
+- `GET /api/databases` - List databases visible to the local MySQL service
+- `GET /api/db/:database/tables` - List local database tables (admin session)
+- `GET /api/db/:database/table/:table` - Read local table rows (admin session)
 
 **Project Management Endpoints:**
 - `GET /api/projects` - Get all projects
@@ -222,19 +197,16 @@ For production, change these security settings in `.env`:
 - Personal user data
 - Session tokens
 
-### Always Commit to GitHub
-- Database schema files (.sql)
-- Database backups (.sql in backups/ folder)
-- Configuration templates (.env.example)
-- XAMPP configuration files
-- Backup and restore scripts
+### Keep Database Exports Private
+- Store SQL exports outside the repository on a private local drive.
+- Never commit database dumps, `.env` files, or credentials.
+- Keep `.env.example` limited to placeholder configuration.
 
 ## Regular Maintenance
 
 ### Weekly Tasks
-1. Run database backup: `node scripts/backup-db-github.js`
-2. Commit backup to GitHub
-3. Test restore procedure on test environment
+1. Export the local XAMPP database through phpMyAdmin when a private backup is needed.
+2. Keep the export outside the repository.
 
 ### Monthly Tasks
 1. Review and clean old backups (keep last 3 months)
@@ -264,15 +236,10 @@ npm run dev
 # phpMyAdmin: http://localhost/phpmyadmin
 ```
 
-### Backup Everything
+### Export the Local Database
 ```bash
-# 1. Backup database
-node scripts/backup-db-github.js
-
-# 2. Commit to GitHub
-git add .
-git commit -m "Database backup"
-git push
+# Use http://localhost/phpmyadmin and export the local database as SQL.
+# Save the export outside the repository; do not commit it.
 ```
 
 ### Restore Everything
@@ -283,8 +250,7 @@ git clone https://github.com/Brianmwanza-bit/Website-for-The-Greggory-Systems-An
 # 2. Install dependencies
 npm install
 
-# 3. Restore database
-node scripts/restore-db-github.js
+# 3. Import your private local SQL export through phpMyAdmin
 
 # 4. Start project
 npm run dev

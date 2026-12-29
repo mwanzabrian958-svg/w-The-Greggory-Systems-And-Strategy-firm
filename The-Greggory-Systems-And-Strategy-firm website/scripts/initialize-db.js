@@ -2,12 +2,14 @@ const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
 require('dotenv').config();
+const localDbConfig = require('./local-db-config');
 
 // Configuration
 const DB_CONFIG = {
-  host: process.env.DB_HOST || 'localhost',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
+  host: localDbConfig.host,
+  user: localDbConfig.user,
+  password: localDbConfig.password,
+  database: localDbConfig.database,
 };
 
 const SQL_FILE_PATH = path.join(__dirname, '../The-Greggory-Systems-And-Strategy-firm-db-main/the-greggory-systems-and-strategy-firm-db-main.sql');
@@ -32,6 +34,7 @@ async function initializeDatabase() {
     // Connect to MySQL server (without database)
     const connection = await mysql.createConnection({
       host: DB_CONFIG.host,
+      port: localDbConfig.port,
       user: DB_CONFIG.user,
       password: DB_CONFIG.password,
       multipleStatements: true
@@ -58,7 +61,7 @@ async function initializeDatabase() {
 
     // Foreign key checks off for the import: the dump creates website_content
     // (which references users) before users exists, so statement order alone
-    // would fail with errno 150. scripts/import-if-empty.js does the same.
+    // would fail with errno 150.
     await connection.query('SET FOREIGN_KEY_CHECKS = 0');
 
     for (let i = 0; i < statements.length; i++) {

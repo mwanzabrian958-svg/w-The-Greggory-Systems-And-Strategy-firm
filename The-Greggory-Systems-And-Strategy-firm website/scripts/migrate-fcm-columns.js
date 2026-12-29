@@ -15,6 +15,7 @@
 // Usage: node scripts/migrate-fcm-columns.js
 require("dotenv").config();
 const mysql = require("mysql2/promise");
+const dbConfig = require("./local-db-config");
 
 const REQUIRED_COLUMNS = {
   fcm_token: "VARCHAR(512) NULL",
@@ -24,25 +25,9 @@ const REQUIRED_COLUMNS = {
 
 const TABLES = ["users", "admin_users"];
 
-// TLS policy mirrored from server/config/dbEndpoints.js so this script talks
-// to the same endpoint the app does (Aiven requires TLS; local XAMPP does not).
-const IS_LOCAL_HOST = (h) =>
-  ["localhost", "127.0.0.1", "::1"].includes((h || "").toLowerCase());
-const sslEnabled =
-  process.env.DB_SSL !== undefined
-    ? process.env.DB_SSL === "true"
-    : !IS_LOCAL_HOST(process.env.DB_HOST || "");
-
 (async () => {
   const conn = await mysql.createConnection({
-    host: process.env.DB_HOST || "localhost",
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME,
-    ...(sslEnabled
-      ? { ssl: { minVersion: "TLSv1.2", rejectUnauthorized: false } }
-      : {}),
+    ...dbConfig,
     connectTimeout: 30000,
   });
 

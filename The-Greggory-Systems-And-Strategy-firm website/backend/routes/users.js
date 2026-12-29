@@ -60,7 +60,7 @@ function ensurePasswordResetColumns() {
     resetSchemaReady = (async () => {
       // Probe information_schema instead of using "ADD COLUMN IF NOT EXISTS":
       // that syntax is MariaDB-only and is a parse error (1064) on MySQL 8,
-      // which is what the cloud database runs. The probe works on both.
+      // which is what the configured MySQL server runs. The probe works on both.
       const conn = db.promise();
       const [rows] = await conn.query(
         `SELECT COLUMN_NAME FROM information_schema.COLUMNS

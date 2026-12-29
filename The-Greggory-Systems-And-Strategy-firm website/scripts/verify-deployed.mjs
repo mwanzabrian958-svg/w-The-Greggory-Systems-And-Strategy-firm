@@ -86,7 +86,7 @@ try {
     if (hb.database === "connected") {
       ok(`GET /api/health -> 200 database:"connected" dbSsl:${hb.dbSsl} env:${hb.env} — API up and the DB answers`);
     } else if (hb.database === "unreachable") {
-      bad(`GET /api/health -> 200 but database:"unreachable" — process up, DB not. Check DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD/DB_SSL in the Render dashboard`);
+      bad(`GET /api/health -> 200 but database:"unreachable" — process up, local XAMPP DB not reachable; verify XAMPP is running and local DB settings are correct`);
     } else {
       info(`GET /api/health -> 200 database:"${hb.database}" (first probe still in flight), dbSsl:${hb.dbSsl}`);
     }

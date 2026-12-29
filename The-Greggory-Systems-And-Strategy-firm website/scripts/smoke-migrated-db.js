@@ -1,4 +1,4 @@
-// End-to-end smoke test against the CURRENT .env DB (the migrated Aiven one).
+// End-to-end smoke test against the configured local XAMPP database.
 // Verifies the app's own query layer can read restored data, not just raw SQL.
 require('dotenv').config();
 const mysql = require('mysql2/promise');

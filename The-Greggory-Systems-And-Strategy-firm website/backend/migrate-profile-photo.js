@@ -1,12 +1,8 @@
 const mysql = require('mysql2');
 require('dotenv').config();
+const dbConfig = require('../scripts/local-db-config');
 
-const db = mysql.createConnection({
-  host: process.env.DB_HOST || '127.0.0.1',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'the_greggory_systems_and_strategy_firm_db_main'
-});
+const db = mysql.createConnection(dbConfig);
 
 db.connect((err) => {
   if (err) {

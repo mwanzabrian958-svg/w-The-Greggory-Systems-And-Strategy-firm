@@ -23,8 +23,8 @@ The digital interface of **The Greggory Systems And Strategy Firm**, a global co
 
 ### Tactical Prerequisites
 - Node.js (v16 or higher)
-- Aiven MySQL (application database)
-- XAMPP (optional; local database synchronization/maintenance only)
+- XAMPP MySQL (application database)
+- phpMyAdmin (database administration UI)
 
 ### Initialization (Windows)
 Run the automated synchronization script:

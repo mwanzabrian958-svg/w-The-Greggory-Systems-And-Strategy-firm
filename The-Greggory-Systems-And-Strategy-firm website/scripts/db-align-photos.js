@@ -14,6 +14,7 @@
  */
 require("dotenv").config({ quiet: true });
 const mysql = require("mysql2/promise");
+const dbConfig = require("./local-db-config");
 
 const APPLY = process.argv.includes("--apply");
 
@@ -43,17 +44,12 @@ async function tableExists(conn, table) {
 
 async function main() {
   const conn = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+    ...dbConfig,
     connectTimeout: 20000,
   });
 
   console.log(`mode: ${APPLY ? "APPLY (writing)" : "dry run (read only)"}`);
-  console.log(`db  : ${process.env.DB_NAME} @ ${process.env.DB_HOST}\n`);
+  console.log(`db  : ${dbConfig.database} @ ${dbConfig.host}\n`);
 
   let linked = 0;
   let normalized = 0;

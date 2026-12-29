@@ -67,7 +67,7 @@ function yamlKeys() {
 
   console.log('\n=== CRITICAL SECRETS CHECK ===');
   const critical = ['JWT_SECRET', 'SESSION_SECRET', 'ADMIN_SESSION_SECRET', 'ADMIN_CODE',
-    'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'DB_SSL', 'SMTP_PASS'];
+    'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'SMTP_PASS'];
   for (const k of critical) {
     const v = out[k];
     const state = v === undefined ? 'ABSENT' : (v === '' ? 'EMPTY' : `set (${v.length})`);

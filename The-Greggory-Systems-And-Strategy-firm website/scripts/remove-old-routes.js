@@ -17,8 +17,6 @@ const oldRouteStarts = [
   4097,  // get /api/admin/search
   4335,  // get /api/admin/node-settings
   4394,  // post /api/admin/system-calibration
-  4427,  // get /api/admin/backup/status
-  4457,  // post /api/admin/backup/run
   4569,  // get /api/admin/team
   4664,  // post /api/admin/project-team/:projectId
   4725,  // get /api/admin/audit-logs

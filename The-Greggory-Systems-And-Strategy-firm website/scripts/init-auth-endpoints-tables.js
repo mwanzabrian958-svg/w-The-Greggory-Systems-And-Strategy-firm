@@ -11,13 +11,11 @@
 const mysql = require('mysql2');
 const fs = require('fs');
 const path = require('path');
+const dbConfig = require('./local-db-config');
 
 // Database connection
 const connection = mysql.createConnection({
-  host: process.env.DB_HOST || '127.0.0.1',
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'the_greggory_systems_and_strategy_firm_db_main',
+  ...dbConfig,
   multipleStatements: true
 });
 
