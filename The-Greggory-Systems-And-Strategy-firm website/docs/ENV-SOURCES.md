@@ -1,8 +1,8 @@
 # ENV Keys — Where to Get Each Value (with links)
 
-> **Database note:** The application is configured for local XAMPP MySQL only.
-> Render cannot reach your PC's `127.0.0.1`; database-backed API features are
-> local-only. No cloud DB credentials are required or consumed by the app.
+> **Database note:** Local development can use XAMPP MySQL. The deployed Render
+> service uses the Aiven MySQL URI from its `DATABASE_URL` environment variable.
+> Keep the URI in Render's Environment page, not in source control.
 
 Companion to `scripts/validate-env.js` and `docs/DEPLOYMENT-FREE-STACK.md`.
 Every key in `.env` / `render.yaml`, bucketed by where it belongs, with the
@@ -23,7 +23,9 @@ exact page to grab the value from and the page to paste it into.
 
 | Key | Get it from | Notes |
 |---|---|---|
-| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Local XAMPP MySQL / phpMyAdmin | Defaults: `127.0.0.1`, `3306`, `root`, empty password, and `the_greggory_systems_and_strategy_firm_db_main`. Set local credentials in `.env`; remote hosts are not used. |
+| `DATABASE_URL` | Aiven service → Connection information → Service URI | Set the full `mysql://` URI in the Render Environment page. The Aiven URI's database path and `ssl-mode=REQUIRED` are used by the app. Do not commit this value. |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Local XAMPP MySQL / phpMyAdmin | Local defaults: `127.0.0.1`, `3306`, `root`, empty password, and `the_greggory_systems_and_strategy_firm_db_main`. |
+| `DB_SSL_MODE`, `DB_CA_PEM` | Aiven service → Connection information → SSL settings | Render defaults to `REQUIRED` TLS from the URI. Set the CA and use `VERIFY_CA` only when you want certificate verification. |
 | `JWT_SECRET` | Generate: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` | |
 | `ADMIN_SESSION_SECRET` | Same generate command | Signs the admin session token (`backend/utils/sessionToken.js`). |
 | `SESSION_SECRET` | Same generate command | |
@@ -48,8 +50,7 @@ exact page to grab the value from and the page to paste it into.
 
 | Keys | Why local only |
 |---|---|
-| `DB_HOST_2` … `DB_NAME_2` | Optional legacy names for configuring the same local XAMPP MySQL service. Remote hosts are rejected. |
-| Retired remote database settings | Not used by the local-only application. |
+| `DB_HOST_2` … `DB_NAME_2` | Optional local-only settings for XAMPP maintenance scripts. |
 | `REDIS_URL` | Intentionally omitted — server falls back to in-memory stores (see render.yaml note). |
 | `GOOGLE_APPLICATION_CREDENTIALS` | Path to a service-account JSON **on your PC** → [IAM service accounts](https://console.cloud.google.com/iam-admin/serviceaccounts). File is never deployed. |
 | `STORAGE_BUCKET_MEDIA` | Optional media upload integration; unrelated to the local XAMPP database. |

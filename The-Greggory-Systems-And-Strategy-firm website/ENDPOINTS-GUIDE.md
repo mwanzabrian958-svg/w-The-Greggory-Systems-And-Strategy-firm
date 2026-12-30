@@ -1,18 +1,17 @@
 # API Endpoints Guide - The-Greggory-Systems-And-Strategy-firm
 
 ## Overview
-This document provides a comprehensive guide to all API endpoints in the The-Greggory-Systems-And-Strategy-firm project, including their purposes, request/response formats, and how they integrate with XAMPP MySQL database.
+This document provides a comprehensive guide to the API endpoints in the
+The-Greggory-Systems-And-Strategy-firm project and their MySQL-backed behavior.
 
 ## Base URL
 - **Development**: `http://localhost:8080`
 - **Production**: (Configure in deployment)
 
 ## Database Connection
-All endpoints connect to XAMPP MySQL database:
-- **Database**: `the_greggory_systems_and_strategy_firm_db_main`
-- **phpMyAdmin**: `http://localhost/phpmyadmin/index.php?route=/database/structure&db=the_greggory_systems_and_strategy_firm_db_main`
-- **Host**: `localhost`
-- **Port**: `3306` (default XAMPP MySQL port)
+Local development uses XAMPP (`the_greggory_systems_and_strategy_firm_db_main`
+on `127.0.0.1:3306`). The Render deployment uses the Aiven MySQL service URI
+from `DATABASE_URL`.
 
 ---
 
@@ -545,12 +544,12 @@ description: "Project proposal document"
 
 ## Local Database Inspection Endpoints
 
-- `GET /api/databases` lists database names visible to the running local MySQL
+- `GET /api/databases` lists database names visible to the configured MySQL
   service.
-- `GET /api/db/:database/tables` lists tables for the configured local XAMPP
-  database. An admin session is required.
+- `GET /api/db/:database/tables` lists tables for the configured database. An
+  admin session is required.
 - `GET /api/db/:database/table/:table` reads a table page from the configured
-  local XAMPP database. An admin session is required.
+  database. An admin session is required.
 
 These endpoints do not create, drop, export, restore, or purge databases.
 

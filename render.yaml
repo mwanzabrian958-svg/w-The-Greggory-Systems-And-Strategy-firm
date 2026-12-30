@@ -8,8 +8,9 @@
 # How to use:
 #   1. Push this repo to GitHub.
 #   2. https://dashboard.render.com/blueprints -> "New Blueprint Instance"
-#      -> pick this repo. Render can host the web app, but cannot connect to
-#      XAMPP running on your PC. Database-backed API routes work locally only.
+#      -> pick this repo.
+#   3. Set DATABASE_URL in the Render Environment page to the existing Aiven
+#      MySQL service URI. Local development continues to use XAMPP.
 # ==========================================================================
 services:
   - type: web
@@ -39,6 +40,26 @@ services:
       # bundler garbage-collects before the container gets OOM-killed mid-build.
       - key: NODE_OPTIONS
         value: --max-old-space-size=460
+      # ---- MySQL (Aiven) ----
+      # Store the Aiven service URI in Render's Environment page, not in Git.
+      # The URI includes the database name and ssl-mode=REQUIRED. Split DB_*
+      # settings below remain available for an existing Render integration.
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_SSL_MODE
+        value: REQUIRED
+      - key: DB_SSL
+        value: "true"
       # ---- Google Sign-In (frontend client ID, not a secret) ----
       # Needed for the Google Sign-In button to render in production.
       # Get from: https://console.cloud.google.com/apis/credentials

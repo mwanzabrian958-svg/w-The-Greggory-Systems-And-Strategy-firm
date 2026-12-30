@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const envKeys = [
+  'DATABASE_URL', 'AIVEN_DATABASE_URL', 'DB_SSL_MODE', 'DB_CA_PEM',
   'DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD', 'DB_NAME',
   'DB_HOST_2', 'DB_PORT_2', 'DB_USER_2', 'DB_PASSWORD_2', 'DB_NAME_2',
 ];

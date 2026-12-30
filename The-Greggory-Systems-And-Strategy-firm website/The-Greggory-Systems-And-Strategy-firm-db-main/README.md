@@ -3,9 +3,10 @@
 All SQL for The Greggory Systems And Strategy Firm lives in this folder.
 Database name: `the_greggory_systems_and_strategy_firm_db_main`
 
-The application uses this database only on local XAMPP. Do not run the full
-seed dump against an existing database: it starts with `DROP DATABASE`.
-Existing XAMPP data is retained by the local-only application setup.
+Local development uses this database on XAMPP. The deployed Render service uses
+the existing Aiven `defaultdb` unless a database migration explicitly changes
+that choice. Do not run the full seed dump against an existing database: it
+starts with `DROP DATABASE`.
 
 ## Files
 

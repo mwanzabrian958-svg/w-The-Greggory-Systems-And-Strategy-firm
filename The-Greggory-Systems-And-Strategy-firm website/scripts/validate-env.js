@@ -77,7 +77,7 @@ const phoneOk = (v) => /^\+\d{10,15}$/.test((v || '').trim());
 
 let problems = 0;
 console.log('=== ENV VALIDATION (secret values masked) ===\n-- required --');
-console.log(`OK  local XAMPP DB = ${dbEndpoint.host}:${dbEndpoint.port}/${dbEndpoint.database}`);
+console.log(`OK  ${dbEndpoint.label || 'MySQL'} = ${dbEndpoint.host}:${dbEndpoint.port}/${dbEndpoint.database}`);
 for (const k of required) {
   const v = process.env[k];
   const ok = Boolean(v && v.trim());

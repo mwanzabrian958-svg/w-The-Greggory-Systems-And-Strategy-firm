@@ -1,8 +1,7 @@
-# Local XAMPP deployment
+# MySQL deployment
 
-The application uses a single MySQL database: the local XAMPP database
-`the_greggory_systems_and_strategy_firm_db_main`. There is no cloud database
-connection, remote XAMPP fallback, or database failover.
+Local development uses XAMPP. The Render service uses the existing Aiven MySQL
+service through `DATABASE_URL` and TLS.
 
 ## Run locally
 
@@ -21,9 +20,17 @@ connection, remote XAMPP fallback, or database failover.
 
 4. From the repository root, run `npm run dev`.
 
-## Remote hosting
+## Render and Aiven
 
-Render can serve the frontend and run the Express server, but its server cannot
-reach XAMPP on your PC. Database-backed API functionality is therefore local to
-the machine running XAMPP. This project does not expose MySQL to the internet
-or configure a tunnel.
+1. In Render, open the `greggory-firm` web service's **Environment** page.
+2. Set `DATABASE_URL` to the Aiven MySQL service URI from Aiven's **Connection
+   information**. The URI should include the database path and
+   `ssl-mode=REQUIRED`.
+3. Keep the service URI in Render's environment settings; never put its
+   password in this repository.
+4. Confirm Aiven's network access rules allow the Render service's outbound
+   traffic, then deploy and check `/api/health` for `database: "connected"`.
+
+The app reads the URI's host, port, username, password, database, and SSL mode.
+It does not create or migrate the Aiven database as part of this connection
+setup.

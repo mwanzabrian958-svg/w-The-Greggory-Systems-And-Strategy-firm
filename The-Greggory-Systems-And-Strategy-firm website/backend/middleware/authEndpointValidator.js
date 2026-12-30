@@ -26,7 +26,7 @@ async function ensureAuthMappings() {
           summary.endpoints === 0 ||
           summary.details.some((detail) => detail.mappings < MAPPINGS.length);
         if (incomplete) {
-          throw new Error('Auth platform mappings could not be restored in the local XAMPP database');
+          throw new Error('Auth platform mappings could not be restored in the configured MySQL database');
         }
       })
       .finally(() => {

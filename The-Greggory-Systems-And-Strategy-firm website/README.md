@@ -23,7 +23,7 @@ The digital interface of **The Greggory Systems And Strategy Firm**, a global co
 
 ### Tactical Prerequisites
 - Node.js (v16 or higher)
-- XAMPP MySQL (application database)
+- XAMPP MySQL for local development; the deployed Render service uses Aiven MySQL
 - phpMyAdmin (database administration UI)
 
 ### Initialization (Windows)
@@ -40,8 +40,9 @@ npm install
 # Initialize Environment
 cp env.example .env
 
-# Synchronize Database
-# Import: database/the-greggory-systems-and-strategy-firm-db-main.sql
+# Configure Database
+# Local development: XAMPP settings in .env
+# Render: Aiven service URI in the DATABASE_URL environment setting
 
 # Start Frontend & Backend
 npm run dev

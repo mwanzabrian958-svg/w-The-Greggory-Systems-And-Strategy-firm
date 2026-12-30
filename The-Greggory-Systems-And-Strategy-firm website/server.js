@@ -775,8 +775,8 @@ const limiter = rateLimit({
 app.use(limiter);
 
 // ============================================================================
-// DATABASE — local XAMPP MySQL (explicit pool, no PoolCluster).
-// Application requests and writes use the local XAMPP database only.
+// DATABASE — configured MySQL service (explicit pool, no PoolCluster).
+// Local development uses XAMPP; Render uses the Aiven DATABASE_URL.
 // Why not mysql2 PoolCluster: its Pool.getConnection has NO acquire timeout —
 // if a handshake wedges, every query queues FOREVER with no error (observed).
 // Explicit pools + a hard per-query timeout guarantee requests always get an
@@ -790,7 +790,7 @@ const {
 
 const MAIN_DB_TIMEOUT_MS = 12000; // hard cap per query attempt
 
-const _dbPools = []; // [ { label, pool } ] for the local XAMPP endpoint
+const _dbPools = []; // [ { label, pool } ] for the configured MySQL endpoint
 dbEndpoints().forEach((cfg, i) => {
   const { label, ...opts } = cfg;
   const pool = mysql.createPool({
@@ -808,8 +808,8 @@ dbEndpoints().forEach((cfg, i) => {
 
 // Drop endpoints with nothing listening BEFORE the first query runs.
 //
-// XAMPP is the sole endpoint. This shared readiness promise keeps the main
-// server pool aligned with the modular route pools.
+// This shared readiness promise keeps the main server pool aligned with the
+// modular route pools.
 const _poolsReady = liveEndpoints()
   .then((live) => {
     const liveLabels = new Set(live.map((cfg) => cfg.label));
@@ -824,7 +824,7 @@ const _poolsReady = liveEndpoints()
   .catch((err) => {
     // A failed probe must never break startup — keep every pool so the real
     // connection error (timeout / TLS / auth) surfaces with its own message.
-    console.warn(`[DATABASE] endpoint check failed (${err.message}) — keeping the XAMPP endpoint`);
+    console.warn(`[DATABASE] endpoint check failed (${err.message}) — keeping configured endpoints`);
     return _dbPools;
   });
 
@@ -1293,8 +1293,8 @@ app.get("/api/test-db", async (req, res) => {
     // error messages can disclose internal hostnames and infrastructure details.
     // Keep the { success: false } contract — clients only probe it for health.
     //
-    // Attach non-secret diagnostics so a missing local XAMPP setting is
-    // actionable without exposing the host, credentials, or driver error.
+    // Attach non-secret diagnostics without exposing the host, credentials,
+    // or driver error.
     const endpoint = dbEndpoints()[0] || {};
     const diag = {
       DB_HOST_set: Boolean(endpoint.host),
@@ -1303,15 +1303,15 @@ app.get("/api/test-db", async (req, res) => {
       DB_PASSWORD_set: endpoint.password !== undefined,
       DB_NAME_set: Boolean(endpoint.database),
     };
-    console.error("[DATABASE] local XAMPP connection test failed:", (error && (error.code || error.name)) || "UNKNOWN_ERROR", diag);
+    console.error("[DATABASE] MySQL connection test failed:", (error && (error.code || error.name)) || "UNKNOWN_ERROR", diag);
     const missingEnv = !diag.DB_HOST_set || !diag.DB_USER_set || !diag.DB_NAME_set;
     res.status(500).json({
       success: false,
       message: "Database connection failed",
       diagnostics: diag,
       hint: missingEnv
-        ? "Set the local XAMPP DB_HOST, DB_PORT, DB_USER, and DB_NAME values, then start MySQL in XAMPP."
-        : "Check that MySQL is running in XAMPP, the selected database exists, and the local credentials are correct.",
+        ? "Set DATABASE_URL for Aiven or DB_HOST, DB_PORT, DB_USER, and DB_NAME for local MySQL."
+        : "Check that the configured MySQL service is running, the database exists, and its credentials and TLS settings are correct.",
     });
   }
 });
@@ -1522,7 +1522,7 @@ app.use("/api/db/:database", authenticateAdmin, async (req, res, next) => {
   if (req.path.includes("/databases")) return next();
 
   try {
-    // Create a connection to the configured local XAMPP database only.
+    // Create a connection to the configured MySQL database.
     let lastErr;
     let connection = null;
     for (const cfg of dbEndpoints()) {
@@ -8868,7 +8868,7 @@ app.listen(PORT, "0.0.0.0", async () => {
     // from below the catch, which printed this unconditionally and falsely
     // reported success even when the CREATE TABLE had just failed).
     console.log(
-      "Connected to local XAMPP MySQL",
+      "Connected to configured MySQL",
     );
   } catch (err) {
     // Never let a boot-time DB problem crash the process: a missing/blank DB_*
@@ -8878,7 +8878,7 @@ app.listen(PORT, "0.0.0.0", async () => {
     // non-Error (e.g. undefined when no pool answered), which threw here and
     // killed boot before /api/test-db was ever reachable.
     console.error('[DATABASE] Schema sync error:', (err && err.message) || err || 'unknown error');
-    console.error('[DATABASE] Server is up but the database is unreachable — GET /api/test-db reports the exact missing env var.');
+    console.error('[DATABASE] Server is up but the database is unreachable — GET /api/test-db reports the connection status.');
   }
   console.log(`Access the API at http://localhost:${PORT}/api`);
 

@@ -53,7 +53,7 @@ let resetSchemaReady = null;
 /**
  * Self-healing schema check — same shape as ensureSessionTable() in
  * backend/utils/userSessions.js: confirm the columns exist on first use instead
- * of assuming the local XAMPP copy and the cloud copy were migrated the same.
+ * of assuming separate database environments were migrated the same.
  */
 function ensurePasswordResetColumns() {
   if (!resetSchemaReady) {

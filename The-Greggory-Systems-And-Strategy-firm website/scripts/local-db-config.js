@@ -2,8 +2,8 @@
 
 require("dotenv").config();
 
-const { applicationEndpoints, clean } = require("../server/config/dbEndpoints");
-const endpoint = applicationEndpoints()[0];
+const { localEndpoint, clean } = require("../server/config/dbEndpoints");
+const endpoint = localEndpoint();
 
 if (!endpoint) {
   throw new Error("Local XAMPP MySQL is not configured.");

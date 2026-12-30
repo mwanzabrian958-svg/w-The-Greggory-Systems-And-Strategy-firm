@@ -110,6 +110,10 @@ switch ($Action) {
             DB_USER_2             = $user
             DB_PASSWORD_2         = $password
             DB_NAME_2             = $database
+            # These blank process overrides ensure a local session does not
+            # inherit a cloud DATABASE_URL from the user's .env or shell.
+            DATABASE_URL          = ''
+            AIVEN_DATABASE_URL    = ''
             FRONTEND_URL          = if ([string]::IsNullOrWhiteSpace($FrontendTunnelUrl)) { '' } else { $FrontendTunnelUrl.TrimEnd('/') }
         }
         foreach ($entry in $overrides.GetEnumerator()) {

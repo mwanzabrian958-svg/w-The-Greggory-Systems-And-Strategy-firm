@@ -1,12 +1,10 @@
 # The Greggory Systems And Strategy Firm
 
-## Local database
+## Database
 
-The application uses the existing local XAMPP MySQL database, managed through
-phpMyAdmin. Cloud MySQL and remote database fallbacks are not configured.
-Setup instructions: [`docs/DEPLOYMENT-FREE-STACK.md`](The-Greggory-Systems-And-Strategy-firm%20website/docs/DEPLOYMENT-FREE-STACK.md).
-Render may serve the frontend, but database-backed API features require the
-backend to run on the same machine as XAMPP.
+Local development uses XAMPP MySQL. The Render deployment connects to the
+existing Aiven MySQL service through `DATABASE_URL`. Setup instructions:
+[`docs/DEPLOYMENT-FREE-STACK.md`](The-Greggory-Systems-And-Strategy-firm%20website/docs/DEPLOYMENT-FREE-STACK.md).
 
 Welcome to the central repository of **The Greggory Systems And Strategy Firm**. We are an elite, multi-disciplinary consultancy firm that merges high-level strategy with advanced systems engineering to solve the world's most complex business challenges.
 
