@@ -7481,14 +7481,15 @@ app.get("/api/health", async (req, res) => {
       console.warn("[HEALTH] DB probe failed:", e.code || e.message);
     }
   }
+  const configuredDbEndpoint = dbEndpoints()[0] || {};
   res.json({
     status: "OK",
     message: "Server is running",
     timestamp: new Date().toISOString(),
     env: process.env.NODE_ENV || "development",
-    // Non-secret diagnostics: local DB reachability only.
+    // Non-secret diagnostics: configured TLS and DB reachability only.
     // Deliberately NOT exposing the DB host name (info leak).
-    dbSsl: false,
+    dbSsl: Boolean(configuredDbEndpoint.ssl),
     database: lastDbCheck.ok === null ? "unknown" : lastDbCheck.ok ? "connected" : "unreachable",
     dbCheckedAt: lastDbCheck.at,
   });
