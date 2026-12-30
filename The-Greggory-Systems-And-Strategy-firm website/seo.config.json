@@ -7,7 +7,7 @@
     {
       "path": "/",
       "title": "Business Systems & Strategy Firm in Kenya",
-      "description": "The Greggory Systems And Strategy Firm in Kabarak, Kenya delivers business strategy, systems and software, project delivery, and ongoing IT support for organizations across Kenya and East Africa.",
+      "description": "The Greggory Systems And Strategy Firm is a business systems and strategy consultancy based in Kabarak, Kenya. We help organizations across Kenya and East Africa with business strategy, software and systems design, project delivery, IT infrastructure, and ongoing support.",
       "images": [
         "/hero-phoenix.jpg"
       ],
@@ -17,21 +17,21 @@
     {
       "path": "/about",
       "title": "About Us — Leadership, Personnel & Philosophy",
-      "description": "Meet the leadership and personnel behind The Greggory Systems And Strategy Firm and the ecosystem-thinking philosophy that guides every engagement.",
+      "description": "Learn about The Greggory Systems And Strategy Firm, our leadership, and how we work with clients from understanding their needs through design, delivery, adoption, and ongoing support.",
       "changefreq": "monthly",
       "priority": "0.8"
     },
     {
       "path": "/services",
       "title": "Services — Operations Architecture, Strategy & Delivery",
-      "description": "Project development, maintenance, upgrades, web & desktop applications, network build-out, and the business consultancy that turns delivery into lasting success.",
+      "description": "Explore business strategy, systems and software design, application development, project delivery, IT infrastructure, transformation guidance, maintenance, and support.",
       "changefreq": "monthly",
       "priority": "0.8"
     },
     {
       "path": "/contact",
       "title": "Contact — Start the Conversation",
-      "description": "Tell us about your project. Reach the firm by form, email, or WhatsApp — we respond to every serious inquiry.",
+      "description": "Contact The Greggory Systems And Strategy Firm in Kabarak, Kenya. Call or WhatsApp +254 115 525 854, email the team, or send a project inquiry. Find our Facebook, Instagram, and TikTok profiles.",
       "changefreq": "monthly",
       "priority": "0.9"
     },

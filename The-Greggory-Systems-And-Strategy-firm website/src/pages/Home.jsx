@@ -1483,6 +1483,9 @@ const Home = () => {
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     98% client satisfaction rate across 150+ delivered projects. We measure our success by the lasting impact we create for our clients.
                   </p>
+                  <p className="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    We start by understanding your goals and constraints, agree on a practical path forward, and work alongside your team through design, delivery, adoption, and ongoing support. We share progress, explain decisions, and use feedback to keep the work aligned with your needs.
+                  </p>
                 </div>
               </div>
 
@@ -1500,7 +1503,7 @@ const Home = () => {
                   </div>
                   <h3 className="text-sm font-bold text-slate-900 mb-3">Data Protection & Confidentiality</h3>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    We maintain strict confidentiality for all client data and project information. Our systems comply with applicable data protection laws, and we never share client information with third parties without explicit consent. Test
+                    We treat client data and project information as confidential, use it to support agreed work, and do not share it with third parties without consent except where required by law.
                   </p>
                 </div>
               </div>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Clock, Mail, MapPin, Phone, Send, MessageCircle, Globe } from 'lucide-react'
 import { getApiUrl } from '../services/api'
 import { useSeo, SEO } from '../hooks/useSeo'
+import SocialMediaIcons from '../components/SocialMediaIcons'
 
 const Contact = () => {
   useSeo(SEO.contact)
@@ -236,6 +237,18 @@ const Contact = () => {
                       <p className="text-[10px] font-black uppercase tracking-[0.15em] text-[#aa7d3f]">Coverage</p>
                       <p className="mt-0.5 text-xs text-slate-100">Kenya & East Africa</p>
                     </div>
+                  </div>
+
+                  <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-4">
+                    <p className="text-[10px] font-black uppercase tracking-[0.15em] text-[#aa7d3f]">Follow the firm</p>
+                    <p className="mt-1 text-xs text-slate-100">Connect with us on social media for company updates and project insights.</p>
+                    <SocialMediaIcons
+                      className="mt-3"
+                      iconColor="text-white"
+                      hoverColor="hover:text-[#aa7d3f]"
+                      showLabels
+                      iconSize={16}
+                    />
                   </div>
                 </div>
               </div>

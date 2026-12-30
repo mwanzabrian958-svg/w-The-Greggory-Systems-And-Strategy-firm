@@ -26,7 +26,7 @@ import { COOKIE_CONSENT_EVENT, COOKIE_CONSENT_STORAGE_KEY } from './src/constant
 // <head> tags in index.html.
 const SITE_NAME = 'The Greggory Systems And Strategy Firm';
 const SITE_DESCRIPTION =
-  'The Greggory Systems And Strategy Firm in Kabarak, Kenya helps organizations across Kenya and East Africa turn business goals into practical results through systems and software design, business strategy and intelligence, project delivery, and IT infrastructure. From planning and implementation to ongoing maintenance, upgrades, and support, we stand behind the solutions we deliver.';
+  'The Greggory Systems And Strategy Firm is a business systems and strategy consultancy based in Kabarak, Kenya. We help organizations across Kenya and East Africa with business strategy, software and systems design, project delivery, IT infrastructure, transformation, and ongoing support.';
 const SITE_TAGLINE = 'Your Vision Delivered With Trust';
 const LOGO_PATH = '/favicon-256.png';
 // Social image is the real hero JPEG (1324x783). The old .png of the same
@@ -160,6 +160,17 @@ function jsonLd(siteUrl) {
     slogan: SITE_TAGLINE,
     telephone: PHONE,
     email: EMAIL,
+    areaServed: [
+      { '@type': 'Country', name: 'Kenya' },
+      { '@type': 'Place', name: 'East Africa' },
+    ],
+    knowsAbout: [
+      'Business strategy and operational consulting',
+      'Business systems and software design',
+      'Application development and digital transformation',
+      'Project delivery and change management',
+      'IT infrastructure, maintenance, and support',
+    ],
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'RAFIKI KABARAK',
@@ -168,6 +179,14 @@ function jsonLd(siteUrl) {
       addressCountry: 'KE',
     },
     sameAs: SAME_AS,
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        opens: '09:00',
+        closes: '18:00',
+      },
+    ],
     contactPoints: [
       {
         '@type': 'ContactPoint',
