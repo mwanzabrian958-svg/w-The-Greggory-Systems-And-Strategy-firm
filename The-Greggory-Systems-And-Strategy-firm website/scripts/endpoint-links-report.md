@@ -1,5 +1,5 @@
 # Endpoint link report
-Backend endpoints: 295 (207 paths) | Website call paths: 127
+Backend endpoints: 293 (205 paths) | Website call paths: 125
 
 ## 1. Backend endpoints NOT called by the website (64)
 - `DELETE /api/admin-complete/accounting/entries/*` — backend\routes\admin-complete.js:78
@@ -46,26 +46,26 @@ Backend endpoints: 295 (207 paths) | Website call paths: 127
 - `POST /api/auth/whatsapp/request-code` — backend\routes\whatsappAuth.js:235
 - `GET /api/auth/whatsapp/status` — backend\routes\whatsappAuth.js:375
 - `POST /api/auth/whatsapp/verify-code` — backend\routes\whatsappAuth.js:295
-- `GET /api/admin/applications` — server.js:8724
-- `GET /api/admin/crm/contacts` — server.js:8672
-- `POST /api/admin/crm/contacts` — server.js:8677
-- `GET /api/admin/permissions` — server.js:8744
-- `GET /api/admin/projects/all` — server.js:8518
-- `POST /api/currencies/*/set-default` — server.js:5839
-- `POST /api/currencies/convert` — server.js:5876
-- `GET /api/db/*/table/*` — server.js:1601
-- `GET /api/db/*/tables` — server.js:1586
-- `GET /api/documents/client/*` — server.js:5334
-- `POST /api/pdf/generate-completion` — server.js:5591
-- `GET /api/projects/*/documents` — server.js:5377
-- `GET /api/projects/*/photos` — server.js:2952
-- `POST /api/projects/*/photos` — server.js:3002
-- `DELETE /api/projects/*/photos/*` — server.js:3082
-- `GET /api/quotes/*/activities` — server.js:4857
-- `POST /api/quotes/*/convert-to-invoice` — server.js:4655
-- `GET /api/quotes/*/items` — server.js:4776
-- `POST /api/quotes/*/items` — server.js:4799
-- `GET /api/videos/stream/*` — server.js:6983
+- `GET /api/admin/applications` — server.js:8681
+- `GET /api/admin/crm/contacts` — server.js:8629
+- `POST /api/admin/crm/contacts` — server.js:8634
+- `GET /api/admin/permissions` — server.js:8701
+- `GET /api/admin/projects/all` — server.js:8475
+- `POST /api/currencies/*/set-default` — server.js:5816
+- `POST /api/currencies/convert` — server.js:5853
+- `GET /api/db/*/table/*` — server.js:1578
+- `GET /api/db/*/tables` — server.js:1563
+- `GET /api/documents/client/*` — server.js:5311
+- `POST /api/pdf/generate-completion` — server.js:5568
+- `GET /api/projects/*/documents` — server.js:5354
+- `GET /api/projects/*/photos` — server.js:2929
+- `POST /api/projects/*/photos` — server.js:2979
+- `DELETE /api/projects/*/photos/*` — server.js:3059
+- `GET /api/quotes/*/activities` — server.js:4834
+- `POST /api/quotes/*/convert-to-invoice` — server.js:4632
+- `GET /api/quotes/*/items` — server.js:4753
+- `POST /api/quotes/*/items` — server.js:4776
+- `GET /api/videos/stream/*` — server.js:6939
 
 ## 2. Website calls with NO backend route (404 risk) (0)
 
